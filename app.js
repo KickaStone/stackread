@@ -45,22 +45,15 @@ function theme(){
  document.documentElement.classList.toggle('dark',dark);
  $('#theme').innerHTML=icon(dark?'sun':'moon');
  $('#theme').title=dark?'切换浅色':'切换深色';
+ $('#theme').setAttribute('aria-label',$('#theme').title);
+ const themeColor=$('meta[name="theme-color"]');
+ if(themeColor)themeColor.content=getComputedStyle(document.body).backgroundColor;
 }
 theme();
 $('#theme').onclick=()=>{dark=!dark;theme();save('dark',dark);};
 const ext='target="_blank" rel="noopener noreferrer"';
 const mark=(key,name)=>`<button class="mark" data-save="${key}" aria-pressed="${saved.has(key)}" aria-label="收藏 ${name}" title="${saved.has(key)?'取消收藏':'收藏'}">${icon('mark')}</button>`;
 const tag=a=>`<span class="tag t${a.topic}">${topics[a.topic]}</span>`;
-function article(a){
- return `<article id="${a.id}">
-  <div class="by">${tag(a)}<strong>${a.source}</strong><em></em>${a.date}${a.mode?'<em></em>'+a.mode:''}${mark(a.id,a.title)}</div>
-  <h2><button class="headline" data-toggle="${a.id}" aria-expanded="false" aria-controls="note-${a.id}">${a.title}</button></h2>
-  <p>${a.summary}</p>
-  <div class="notes" id="note-${a.id}" hidden><p>${a.note}</p><strong>在项目里试试</strong><p>${a.tryIt}</p>
-   <a href="${a.url}" ${ext} lang="en">${a.original} ${icon('up')}</a></div>
-  <div class="actions"><button data-toggle="${a.id}" aria-expanded="false" aria-controls="note-${a.id}"><span>展开笔记</span>${icon('down')}</button><a ${ext} href="${a.url}">阅读原文 ${icon('up')}</a></div>
- </article>`;
-}
 const favorites=['Simon Willison','Anthropic Engineering','OpenAI Cookbook','Hacker News','GitHub Trending','Hamel Husain'].map(n=>directory.find(d=>d.name===n));
 const monogram=d=>{
  const pos=favorites.indexOf(d);
@@ -100,19 +93,21 @@ const routes=[
 ];
 const visibleTopics=topics.map((_,i)=>i).filter(i=>articles.some(a=>a.topic===i));
 let view, filter=0, route=-1;
-function filters(labels){
- return `<div class="filters" role="group" aria-label="分类筛选">${labels.map((name,i)=>`<button data-filter="${i}" aria-pressed="${filter===i}">${name}</button>`).join('')}</div>`;
+function filters(labels,shortcut=''){
+ return `<div class="filters" role="group" aria-label="分类筛选">${labels.map((name,i)=>`<button data-filter="${i}" aria-pressed="${filter===i}">${name}</button>`).join('')}${shortcut}</div>`;
 }
 function render(){
  $('#count').textContent=saved.size||'';
- $('#hero').hidden=view!=='brief';
+ $('main').dataset.view=view;
+ $('main > section').hidden=view!=='brief';
  document.querySelectorAll('nav a').forEach(el=>{
   if(el.hash==='#'+view) el.setAttribute('aria-current','page');
   else el.removeAttribute('aria-current');
  });
  const page=$('#page');
  if(view==='brief'){
-  page.innerHTML=`<div class="layout"><section>${articles.length?filters(['全部',...topics.filter((_,i)=>articles.some(a=>a.topic===i))]):'<p class="empty">本期没有符合条件的新文章。可以从上方日期查看往期简报。</p>'}${articles.filter(a=>!filter||a.topic===visibleTopics[filter-1]).map(article).join('')}</section>${sidebar()}</div>`;
+  const list=articles.filter(a=>!filter||a.topic===visibleTopics[filter-1]);
+  page.innerHTML=brief(list);
  }else if(view==='sources'){
   const list=route<0?directory.filter(d=>!filter||d.group===groups[filter-1]):
     routes[route].slice(1).map(name=>directory.find(d=>d.name===name));
@@ -124,7 +119,7 @@ function render(){
   page.innerHTML=`<div class="page-title"><h1>我的收藏<span>.</span></h1>${exportLink(sites)}</div><p class="sub">已收藏 ${reads.length} 篇选读和 ${sites.length} 个信息源，保存在当前浏览器。</p>
    ${reads.length?'<div class="saved-list">'+reads.map(article).join('')+'</div>':''}
    ${sites.length?'<div class="grid">'+sites.map(source).join('')+'</div>':''}
-   ${!sites.length&&!reads.length?`<section class="empty">${icon('mark')}<h2>还没有收藏</h2><p>点文章或信息源右上角的书签，留到这里慢慢读。</p><a href="#brief">浏览本期简报 ${icon('arrow')}</a></section>`:''}`;
+   ${!sites.length&&!reads.length?`<section class="empty">${icon('mark')}<h2>还没有收藏</h2><p>点文章或信息源的书签，就能在这里找到它。</p><a href="#brief">浏览本期简报 ${icon('arrow')}</a></section>`:''}`;
  }
 }
 function navigate(){
@@ -151,9 +146,21 @@ async function copy(){
  toast('提示词已复制');
 }
 document.addEventListener('click',e=>{
- const anchor=e.target.closest('a');
- if(anchor&&anchor.hash==='#top'){e.preventDefault();window.scrollTo(0,0);}
- if(anchor&&anchor.hash==='#'+view){e.preventDefault();navigate();}
+ const anchor=e.target.closest('a[href^="#"]');
+ if(anchor){
+  const dest=anchor.hash;
+  if(dest==='#top'){
+   e.preventDefault();
+   window.scrollTo(0,0);
+   $('.brand').focus({preventScroll:true});
+  }else if(dest==='#practice'||dest==='#page'){
+   // In-page shortcuts must not reset the current filter or open notes.
+   e.preventDefault();
+   const target=dest==='#practice'?$('#practice'):$('.stories')||$('#page');
+   target.scrollIntoView({block:'start'});
+   (target.querySelector('button,a')||target).focus({preventScroll:true});
+  }else if(dest==='#'+view){e.preventDefault();navigate();}
+ }
  const b=e.target.closest('button');
  if(!b)return;
  const {filter:f,toggle,save:key,step,jump}=b.dataset;

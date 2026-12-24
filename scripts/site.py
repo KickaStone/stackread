@@ -24,7 +24,7 @@ def verify(issues):
                 raise ValueError('Invalid link')
 
 
-def render(issues):
+def edition_data(issues):
     # Only the local template is trusted. Escape text for its HTML sinks, then
     # serialize payload as a JS literal with no literal script delimiter.
     public = []
@@ -33,14 +33,16 @@ def render(issues):
                  for a in issue['articles']]
         public.append(dict(date=issue['date'],articles=items))
     data = json.dumps(public,ensure_ascii=False).replace('<',r'\u003c')
-    script = 'const editions='+data+';\nconst topics='+json.dumps(TOPICS)+';\n'+read('daily-ui.js')
-    html = read('template.html').replace('/*STYLE*/',read('style.css')).replace('<!--COVER-->',read('cover.svg'))
-    html = html.replace('</head>','<link rel="alternate" type="application/rss+xml" title="栈读" href="feed.xml"></head>')
-    html = html.replace('VOL. 01 <b>/</b> 精选样刊','每日更新 <b>/</b> <a href="feed.xml">订阅 RSS ↗</a>')
-    html = html.replace('2026 年 12 月 23 日','<select id="edition" aria-label="选择简报日期"></select>')
-    html = html.replace('约 7 分钟','<span id="duration"></span>')
-    html = html.replace('专题样刊','AI 导读依据订阅摘要生成，请以原文为准')
-    return html.replace('/*SCRIPT*/','\n'.join([read('sources.js'),script,read('app.js')]))
+    return 'const editions='+data+';\nconst topics='+json.dumps(TOPICS)+';'
+
+
+def render(issues):
+    # The daily layout is independent of the fixed sample built by build.mjs.
+    script = '\n'.join([read('sources.js'), edition_data(issues), read('daily-ui.js'),
+                        read('feed-ui.js'), read('app.js')])
+    return (read('daily.html')
+            .replace('/*STYLE*/', read('feed.css'))
+            .replace('/*SCRIPT*/', script))
 
 
 def rss(issues, base):
@@ -69,8 +71,8 @@ def rss(issues, base):
     return ET.tostring(root,encoding='utf-8',xml_declaration=True)
 
 
-def build(base, out=ROOT/'dist'):
-    issues = [json.loads(f.read_text()) for f in sorted((ROOT/'issues').glob('????-??-??.json'),reverse=True)]
+def build(base, out=ROOT/'dist', *, issues_dir=ROOT/'issues'):
+    issues = [json.loads(f.read_text()) for f in sorted(issues_dir.glob('????-??-??.json'),reverse=True)]
     if not issues:
         raise RuntimeError('No editions')
     verify(issues)

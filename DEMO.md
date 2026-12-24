@@ -18,7 +18,7 @@
 
 ## 修改与验证
 
-编辑 [articles.js](articles.js) 和 [sources.js](sources.js) 中的本地选编内容。分类推荐和提示词在 [app.js](app.js) 中，页面使用 [template.html](template.html)、[cover.svg](cover.svg) 和 [style.css](style.css)。只使用可信的本地文稿，页面模板直接拼接这些内容。
+编辑 [articles.js](articles.js) 和 [sources.js](sources.js) 中的本地选编内容。分类推荐和提示词在 [app.js](app.js) 中，样刊条目布局在 [sample-ui.js](sample-ui.js) 中，页面使用 [template.html](template.html)、[cover.svg](cover.svg) 和 [style.css](style.css)。只使用可信的本地文稿，页面模板直接拼接这些内容。
 
 在此目录运行以下命令。构建只需 Node.js，检查和截图使用父项目已有的 Playwright 与 Chromium。
 

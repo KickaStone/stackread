@@ -2,7 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
@@ -40,7 +40,6 @@ class Tests(unittest.TestCase):
 
     @patch.dict('os.environ',SKIP_MODEL='1')
     def test_next_day_and_empty(self):
-        from datetime import timedelta
         yesterday=daily.edition([sample()],20,[],NOW)
         new=dict(sample(),url='https://example.org/other',id='r'+'2'*20,
                  original='Improving MCP tools',published=NOW.isoformat())
@@ -53,6 +52,31 @@ class Tests(unittest.TestCase):
                          ['https://example.org/?date=2026-12-25','https://example.org/?date=2026-12-24'])
         self.assertIn('Improving MCP tools',site.render([empty,today,yesterday]))
         notify.deliver(empty,'https://example.org/',None,post=lambda *_:self.fail('empty edition'))
+
+    @patch.dict('os.environ',SKIP_MODEL='1')
+    def test_daily_site(self):
+        # Exercise the same build entry point as Pages with an empty latest day.
+        first=daily.edition([sample()],20,[],NOW)
+        latest=daily.edition([],20,[first],NOW+timedelta(days=1))
+        base='https://example.org/stackread/'
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            out=root/'dist'
+            (root/'issues').mkdir()
+            for issue in (first,latest):
+                (root/'issues'/(issue['date']+'.json')).write_text(json.dumps(issue))
+            site.build(base,out,issues_dir=root/'issues')
+            self.assertEqual({f.name for f in out.iterdir()},{'index.html','latest.json','feed.xml','stackread.opml'})
+            self.assertEqual(json.loads((out/'latest.json').read_text()),latest)
+            self.assertEqual((out/'feed.xml').read_bytes(),site.rss([latest,first],base))
+            self.assertEqual((out/'stackread.opml').read_bytes(),(collect.ROOT/'stackread.opml').read_bytes())
+            page=(out/'index.html').read_text()
+            self.assertIn(site.edition_data([latest,first]),page)
+            self.assertIn('<select id="edition"',page)
+            self.assertIn('href="feed.xml"',page)
+            self.assertIn('class="story-foot"',page)
+            self.assertNotIn('class="cover"',page)
+            self.assertNotIn('stackread:compare:',page)
 
     def test_parse(self):
         self.assertEqual(sample()['url'],'https://example.org/p?x=1')
