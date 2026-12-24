@@ -4,3 +4,4 @@ __pycache__/
 dist/
 .cache/
 node_modules/
+.cache-previous/

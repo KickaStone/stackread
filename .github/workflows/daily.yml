@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify pipeline
-        run: python -m unittest discover -s tests
+        run: python -m unittest discover -b -s tests
       - name: Prepare local Chinese summaries
         if: vars.SKIP_MODEL != '1'
         run: |

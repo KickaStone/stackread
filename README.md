@@ -39,3 +39,5 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 若不知道会话 ID，可在本机终端运行 `python3 scripts/chat_id.py`。脚本使用隐藏输入获取 Bot Token，请在目标 Telegram 对话发送屏幕上的随机命令。脚本只显示匹配消息的会话 ID，不写文件、不发送消息、不更改 Webhook。已配置 Webhook 的机器人请从现有接收程序查看 chat.id。
 
 在 Actions → Daily 手动运行时，勾选 dry_run 会用最新订阅数据另做一次采集与生成检查，不改动已发布简报、不执行推送。
+
+本地另有浏览器回归检查。安装 Playwright 和 Chromium 后，运行 `node tests/browser.mjs` 检查构建目录，或追加线上站点 URL 检查已部署的版本。测试在独立的临时浏览器中进行，不读取实际收藏或发送通知。

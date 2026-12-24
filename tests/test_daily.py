@@ -8,7 +8,7 @@ from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-import collect, daily, notify
+import collect, daily, notify, chat_id, summarize
 import importlib.util
 spec=importlib.util.spec_from_file_location('render_site',collect.ROOT/'scripts/site.py')
 site=importlib.util.module_from_spec(spec)
@@ -23,6 +23,37 @@ def sample():
     return collect.parse(RSS,'https://example.org','test')[0]
 
 class Tests(unittest.TestCase):
+    def test_summary_guard(self):
+        keys=['中文标题','中文导读']
+        raw={'中文标题':'An English title','中文导读':'检查这七个问题。'}
+        checked=summarize.validate(raw,keys,sample(),'Seven questions')
+        self.assertEqual(checked['title'],sample()['original'])
+        self.assertIn('七',checked['summary'])
+        raw['中文导读']='性能提高了99%。'
+        self.assertIsNone(summarize.validate(raw,keys,sample(),'Seven questions'))
+
+    def test_chat_match(self):
+        updates=[{'message':{'text':'other','chat':{'id':7}}},
+                 {'message':{'text':'pair-me','chat':{'id':-13}}}]
+        self.assertEqual(chat_id.find(updates,'pair-me'),-13)
+        self.assertIsNone(chat_id.find(updates,'missing'))
+
+    @patch.dict('os.environ',SKIP_MODEL='1')
+    def test_next_day_and_empty(self):
+        from datetime import timedelta
+        yesterday=daily.edition([sample()],20,[],NOW)
+        new=dict(sample(),url='https://example.org/other',id='r'+'2'*20,
+                 original='Improving MCP tools',published=NOW.isoformat())
+        today=daily.edition([sample(),new],21,[yesterday],NOW+timedelta(days=1))
+        self.assertEqual(len(today['articles']),1)
+        self.assertEqual(today['articles'][0]['id'],new['id'])
+        empty=daily.edition([],20,[yesterday,today],NOW+timedelta(days=2))
+        xml=ET.fromstring(site.rss([empty,today,yesterday],'https://example.org/'))
+        self.assertEqual([i.text for i in xml.findall('channel/item/link')],
+                         ['https://example.org/?date=2026-12-25','https://example.org/?date=2026-12-24'])
+        self.assertIn('Improving MCP tools',site.render([empty,today,yesterday]))
+        notify.deliver(empty,'https://example.org/',None,post=lambda *_:self.fail('empty edition'))
+
     def test_parse(self):
         self.assertEqual(sample()['url'],'https://example.org/p?x=1')
         atom=b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>MCP</title><link href="/x"/><updated>2026-12-23T16:30:00Z</updated></entry></feed>'
