@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>栈读 · AI 工程简报</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+ <div class="wrap bar">
+  <a href="#brief" class="brand" aria-label="栈读首页">
+   <svg width="35" height="35" viewBox="0 0 36 36" fill="#ff632d" aria-hidden="true">
+    <path d="M1 24L18 32L35 24V28L18 36L1 28ZM1 17L18 25L35 17V21L18 29L1 21ZM1 10L18 2L35 10L35 14L18 22L1 14Z"/>
+   </svg>栈读<span>StackRead</span>
+  </a>
+  <nav aria-label="主导航">
+   <a href="#brief">本期简报</a>
+   <a href="#sources">信息源</a>
+   <a href="#saved">我的收藏<span id="count"></span></a>
+  </nav>
+  <div class="tools">
+   <button id="search" aria-label="搜索文章和信息源"><span data-icon="search"></span><span>搜索</span><kbd>/</kbd></button>
+   <button id="theme" aria-label="切换深浅主题"></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section id="hero">
+  <div class="wrap intro">
+   <div>
+    <div class="issue"><i></i> VOL. 01 <b>/</b> 精选样刊</div>
+    <h1>AI 工程简报<span>.</span></h1>
+    <p>给开发者的 AI 阅读清单，从工具技巧到真实项目经验。</p>
+    <div class="meta"><span data-icon="calendar"></span>2026 年 12 月 23 日<em></em><span data-icon="book"></span><span id="total"></span><em></em><span data-icon="clock"></span>约 7 分钟</div>
+   </div>
+   <!--COVER-->
+  </div>
+ </section>
+ <div id="page" class="wrap"></div>
+</main>
+<footer class="wrap"><span>栈读 · StackRead</span><span>专题样刊 · 收藏保存在当前浏览器</span><a href="#top" id="toplink">回到顶部 ↑</a></footer>
+<dialog aria-label="搜索">
+ <form method="dialog"><span data-icon="search"></span><input id="query" type="search" autocomplete="off" placeholder="搜索文章、作者或信息源…" aria-label="关键词"><button aria-label="关闭搜索">Esc</button></form>
+ <div id="results"></div>
+</dialog>
+<div role="status" id="toast"></div>
+<script>/*SCRIPT*/</script>
+</body></html>

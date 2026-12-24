@@ -1,0 +1,37 @@
+# 栈读 · StackRead
+
+[每日简报](https://kickastone.github.io/stackread/) · [订阅 RSS](https://kickastone.github.io/stackread/feed.xml) · [运行记录](https://github.com/KickaStone/stackread/actions/workflows/daily.yml) · [离线样刊](DEMO.md)
+
+每天日本时间 07:17（北京时间 06:17）触发。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送前三篇与当期链接。没有新内容时更新首页，保留往期，不发空消息。
+
+## 内容与运行
+
+采集 stackread.opml 中的 23 个订阅源、OpenAI News 和 4 个 GitHub Releases 源。采集时间以日本日期归档。首次取最近 72 小时，后续至少覆盖 36 小时，漏跑最多回看 7 天。按关键词、时效和来源多样性挑选最多 8 条，跨 30 期按链接与标题相似度去重。低于一半来源成功时中止，保留线上版本。
+
+在 GitHub 托管的 Linux x64 运行器上，使用 [llama.cpp](https://github.com/ggml-org/llama.cpp) 和 [Qwen3 1.7B 的 GGUF 量化版](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) 处理公开标题与订阅摘要。下载文件用固定 SHA-256 核验。生成过程没有外部模型 API，也不需要模型密钥。模型可能误译专名或遗漏信息，请查看原文。仅有标题、模型不可用或校验失败时显示阅读线索。设置仓库变量 SKIP_MODEL=1 可禁用模型。首期导读经过人工校订。
+
+## 部署与恢复
+
+仓库 Pages 的 Build and deployment 选择 GitHub Actions。默认分支为 main。工作流需允许写入简报归档和推送状态。公开仓库里的 issues/ 和 delivery/ 仅放公开内容和状态，切勿放入收件人或密钥。网页只发布 dist/ 中的静态文件。
+
+在 Settings → Secrets and variables → Actions 添加 TELEGRAM_BOT_TOKEN 与 TELEGRAM_CHAT_ID。先在目标对话启动机器人，或为机器人配置目标频道的发消息权限。缺少任一项时仍发布网页和 RSS。配置后从 Actions → Daily → Run workflow 运行一次即可补发当期。取消勾选 notify 可只发布。手动重跑复用当期数据。
+
+- sent 表示 Telegram API 已确认，同期跳过。
+- rejected 表示明确拒绝。修正凭据或权限后重跑。
+- pending 表示结果未确认。先查聊天记录，确实收到就把对应 delivery/YYYY-MM-DD.txt 改为 sent，确认未收到才改为 rejected 并重跑。这样能避免网络异常时自动重复发送。
+- 若 GitHub 因仓库不活跃暂停定时工作流，请在 Actions 中重新启用。
+
+## 本地检查
+
+在仓库根目录使用 Python 3.12 或更新版本。标准库即可运行。可选模型下载约 1.1 GB。
+
+```sh
+python3 -m unittest discover -s tests
+bash scripts/model.sh
+python3 scripts/daily.py
+python3 scripts/site.py https://kickastone.github.io/stackread/
+python3 scripts/notify.py https://kickastone.github.io/stackread/ --preview
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+构建产物 dist/index.html 可以离线打开。根目录 index.html 是原始固定样刊。收藏按浏览器和站点分别保留。

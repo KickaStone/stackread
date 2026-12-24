@@ -1,0 +1,75 @@
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+import xml.etree.ElementTree as ET
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import collect, daily, notify
+import importlib.util
+spec=importlib.util.spec_from_file_location('render_site',collect.ROOT/'scripts/site.py')
+site=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(site)
+
+NOW=datetime(2026,12,23,22,17,tzinfo=timezone.utc)
+RSS=b"""<rss><channel><item><title>Agent workflows &amp; AI</title>
+<link>https://example.org/p?utm_source=ad&amp;x=1</link><pubDate>Wed, 23 Dec 2026 14:20:00 GMT</pubDate>
+<description>Example</description></item></channel></rss>"""
+
+def sample():
+    return collect.parse(RSS,'https://example.org','test')[0]
+
+class Tests(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(sample()['url'],'https://example.org/p?x=1')
+        atom=b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>MCP</title><link href="/x"/><updated>2026-12-23T16:30:00Z</updated></entry></feed>'
+        self.assertEqual(collect.parse(atom,'https://x.org','test')[0]['url'],'https://x.org/x')
+        with self.assertRaises(ValueError):
+            collect.canonical('javascript:alert(1)')
+        with self.assertRaises(ValueError):
+            collect.parse(b'<!DOCTYPE foo><rss/>','','')
+
+    def test_ranking(self):
+        sample1=sample()
+        rows=[sample1,sample1,dict(sample1,id='2',original='Agents v1-beta'),
+              dict(sample1,id='3',published='2027-01-01'),dict(sample1,id='4',published='2021-01-01')]
+        self.assertEqual(len(daily.select(rows,[],NOW)),1)
+        self.assertFalse(daily.select(rows,[{'articles':[sample1],'created':NOW.isoformat()}],NOW))
+
+    @patch.dict('os.environ',SKIP_MODEL='1')
+    def test_build(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dest=Path(folder)
+            daily.publish(dest,NOW,lambda:([dict(sample(),original='AI Agent </script><script>bad()')],20))
+            daily.publish(dest,NOW,lambda:self.fail('should not fetch twice'))
+            e=json.loads((dest/'2026-12-24.json').read_text())
+            self.assertNotIn('</script><script>bad()',site.render([e]))
+            doc=ET.fromstring(site.rss([e],'https://example.org/'))
+            self.assertEqual(doc.findtext('channel/item/link'),'https://example.org/?date=2026-12-24')
+            self.assertIn('&lt;/script&gt;',doc.findtext('channel/item/description'))
+            site.verify([e])
+            e['articles'][0]['url']='data:text/html,bad'
+            with self.assertRaises(ValueError):
+                site.verify([e])
+
+    @patch.dict('os.environ',TELEGRAM_BOT_TOKEN='dummy',TELEGRAM_CHAT_ID='123',SKIP_MODEL='1')
+    def test_delivery(self):
+        issue=daily.edition([sample()],25,[],NOW)
+        with tempfile.TemporaryDirectory() as folder:
+            states=[]
+            def run(status):
+                notify.deliver(issue,'https://example.org/',Path(folder),lambda p:states.append(p.read_text().strip()),lambda *_:status)
+            with self.assertRaises(RuntimeError):
+                run('rejected')
+            run('sent')
+            run('sent')
+            self.assertEqual(states,['pending','rejected','pending','sent'])
+            issue['date']='2026-12-25'
+            with self.assertRaises(RuntimeError):
+                run('pending')
+            with self.assertRaises(RuntimeError):
+                run('sent')
+            self.assertEqual(states[-1],'pending')
