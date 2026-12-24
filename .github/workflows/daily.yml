@@ -4,6 +4,10 @@ on:
     - cron: '17 22 * * *' # 07:17 Asia/Tokyo on the next calendar day
   workflow_dispatch:
     inputs:
+      dry_run:
+        description: 'Test a fresh collection and generation only, without publication or push'
+        type: boolean
+        default: false
       notify:
         description: 'Send this edition to Telegram if not yet delivered'
         type: boolean
@@ -33,11 +37,19 @@ jobs:
       - name: Prepare local Chinese summaries
         if: vars.SKIP_MODEL != '1'
         run: |
-          if [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
+          if [ "${{ inputs.dry_run }}" = true ] || [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
             bash scripts/model.sh || echo '::warning::Model unavailable. Using original titles.'
           fi
       - name: Collect and select articles
-        run: python scripts/daily.py
+        run: |
+          if [ "${{ inputs.dry_run }}" = true ]; then
+            mv issues .cache-previous
+          fi
+          python scripts/daily.py
+          if [ "${{ inputs.dry_run }}" = true ]; then
+            python scripts/site.py
+            python -c "import json; d=json.load(open('dist/latest.json')); print('Feeds, articles, summaries:',d['active'],len(d['articles']),sum(a['mode']=='AI 导读' for a in d['articles']))"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: editions
@@ -46,6 +58,7 @@ jobs:
           retention-days: 2
 
   build:
+    if: inputs.dry_run != true
     needs: generate
     runs-on: ubuntu-24.04
     timeout-minutes: 6

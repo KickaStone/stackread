@@ -35,3 +35,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 构建产物 dist/index.html 可以离线打开。根目录 index.html 是原始固定样刊。收藏按浏览器和站点分别保留。
+
+若不知道会话 ID，可在本机终端运行 `python3 scripts/chat_id.py`。脚本使用隐藏输入获取 Bot Token，请在目标 Telegram 对话发送屏幕上的随机命令。脚本只显示匹配消息的会话 ID，不写文件、不发送消息、不更改 Webhook。已配置 Webhook 的机器人请从现有接收程序查看 chat.id。
+
+在 Actions → Daily 手动运行时，勾选 dry_run 会用最新订阅数据另做一次采集与生成检查，不改动已发布简报、不执行推送。
