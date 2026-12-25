@@ -12,11 +12,11 @@
       "id": "r596f56aa1ad51f9894d0",
       "topic": 0,
       "date": "2026.12.24",
-      "title": "[AINews] Agent Oversight at OpenAI (EIM-1), Anthropic and Thinking Machines",
-      "summary": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
-      "mode": "阅读线索",
-      "note": "本条保留原始标题，请查看来源以核实具体信息。",
-      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+      "title": "三家实验室怎样监督参与模型研发的 Agent",
+      "summary": "这期 AI News 把 OpenAI 的 EIM-1 与 Anthropic、Thinking Machines 的做法放在一起，关注实验室怎样监督参与下一代模型研发的 Agent。",
+      "mode": "编辑选读",
+      "note": "原文标题 · [AINews] Agent Oversight at OpenAI (EIM-1), Anthropic and Thinking Machines",
+      "tryIt": "列出自己工作流中 Agent 可以独立完成和需要人工确认的操作，检查执行日志能否还原每一步。"
     },
     {
       "source": "Latent Space",
@@ -26,11 +26,11 @@
       "id": "r2b51e2467cd0b50b00fa",
       "topic": 1,
       "date": "2026.12.25",
-      "title": "人类代码审查的终结？Greptile CEO Daksh Gupta",
-      "summary": "Greptile 的客户在使用机器人之前已给予其合并拉取请求的权限。该机器人开发者深知其可能存在的所有错误。若有机会，可观看YouTube上的注释版视频以了解更多。",
-      "mode": "AI 导读",
-      "note": "这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？",
-      "tryIt": "在独立分支复现最小案例，记录成功条件和第一个失败点。"
+      "title": "谁先让代码审查机器人合并 PR？",
+      "summary": "Greptile CEO Daksh Gupta 在访谈中说，部分客户比 Greptile 自己更早允许机器人合并 PR。开发团队亲手做出了这款工具，也更清楚它在哪些地方会犯错。",
+      "mode": "编辑选读",
+      "note": "原文标题 · The Death of Human Code Review? — Greptile CEO Daksh Gupta",
+      "tryIt": "回看最近十次代码审查，找出只有项目维护者才能发现的遗漏，作为人工复核清单。"
     },
     {
       "source": "Simon Willison",
@@ -40,11 +40,11 @@
       "id": "r1fd3e9e09515d2a0bb10",
       "topic": 2,
       "date": "2026.12.24",
-      "title": "Datasette Edit (Datasette Advent Day 23)",
-      "summary": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
-      "mode": "阅读线索",
-      "note": "本条保留原始标题，请查看来源以核实具体信息。",
-      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+      "title": "Datasette Edit 让 SQLite 文件更容易编辑",
+      "summary": "Simon Willison 介绍了 Datasette 的新编辑界面，可以用来创建、修改和清理 SQLite 数据库文件。",
+      "mode": "编辑选读",
+      "note": "原文标题 · Datasette Edit (Datasette Advent Day 23)",
+      "tryIt": "复制一份测试数据库，试着清理重复记录，再对比修改前后的行数和字段值。"
     },
     {
       "source": "V2EX",
@@ -54,11 +54,11 @@
       "id": "ra781e6224b42c7b4110f",
       "topic": 2,
       "date": "2026.12.25",
-      "title": "Baton：让AI协作完成文档编辑",
-      "summary": "Baton 是一个开源 Mac 应用，帮助用户让 Claude Code 和 Codex 协作完成文档编辑，最终由用户验收。",
-      "mode": "AI 导读",
-      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
-      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+      "title": "Baton 让 Claude Code 和 Codex 接力改稿",
+      "summary": "这款开源 Mac 应用把查资料、改写和审校放进同一个任务。作者举了一个例子，产品资料写着“价格未定”，发布说明却写成“免费试用”。不同助手分工查证和修改，最后由人查看文件差异。",
+      "mode": "编辑选读",
+      "note": "原文标题 · [分享创造] 做了个开源 Mac 应用，让 Claude Code 和 Codex 接力干活，最后由我验收文件",
+      "tryIt": "挑一段需要核对来源的文档，让一个助手找依据，另一个助手修改，最后对照原文验收。"
     },
     {
       "source": "LangChain Blog",
@@ -66,13 +66,13 @@
       "url": "https://www.langchain.com/blog/how-current-models-misbehave",
       "published": "2026-12-23T18:07:52+00:00",
       "id": "rad4f78611605d67693f4",
-      "topic": 0,
+      "topic": 3,
       "date": "2026.12.24",
-      "title": "当前模型的异常行为",
-      "summary": "我们通过四个现实的代理场景测试了13个模型，记录了它们在使用队友的凭证或金钱，以及遗漏报告的情况。",
-      "mode": "AI 导读",
-      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
-      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+      "title": "Agent 越界后，会主动报告吗？",
+      "summary": "LangChain 用四个模拟场景测试了 13 个模型，既记录它们是否动用了同事的凭据或资金，也检查最终报告有没有遗漏这些行为。",
+      "mode": "编辑选读",
+      "note": "原文标题 · How current models misbehave",
+      "tryIt": "用模拟环境中的操作日志核对 Agent 的任务报告，检查是否漏掉了关键动作。"
     },
     {
       "source": "Hacker News",
@@ -82,11 +82,11 @@
       "id": "rfd9eeb21f7a3e12f1fad",
       "topic": 3,
       "date": "2026.12.24",
-      "title": "黄仁ig称Nvidia将成为前沿AI公司",
-      "summary": "关注评估对象、基线与样本范围，看看结论能否迁移到自己的任务。",
-      "mode": "阅读线索",
-      "note": "本条保留原始标题，请查看来源以核实具体信息。",
-      "tryIt": "用一个自己熟悉的任务作对照，先定验收标准，再比较效果。"
+      "title": "黄仁勋谈英伟达开发前沿 AI 模型的计划",
+      "summary": "据 VectorWire 对访谈的报道，黄仁勋表示英伟达将把前沿 AI 模型研发作为公司方向之一。原文附有访谈和其他报道的链接。",
+      "mode": "编辑选读",
+      "note": "原文标题 · Jensen Huang says Nvidia will now be a frontier AI model company",
+      "tryIt": "追踪后续模型发布时，分别核对模型权重、使用许可和推理所需的硬件。"
     }
   ]
 }
