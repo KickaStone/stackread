@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-25",
+  "created": "2026-12-25T00:52:44.861123+00:00",
+  "active": 28,
+  "total": 28,
+  "articles": [
+    {
+      "source": "Latent Space",
+      "original": "[AINews] Agent Oversight at OpenAI (EIM-1), Anthropic and Thinking Machines",
+      "url": "https://latent.space/p/ainews-agent-oversight/",
+      "published": "2026-12-24T08:09:05+00:00",
+      "id": "r596f56aa1ad51f9894d0",
+      "topic": 0,
+      "date": "2026.12.24",
+      "title": "[AINews] Agent Oversight at OpenAI (EIM-1), Anthropic and Thinking Machines",
+      "summary": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "mode": "阅读线索",
+      "note": "本条保留原始标题，请查看来源以核实具体信息。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "Latent Space",
+      "original": "The Death of Human Code Review? — Greptile CEO Daksh Gupta",
+      "url": "https://latent.space/p/greptile/",
+      "published": "2026-12-24T19:22:22+00:00",
+      "id": "r2b51e2467cd0b50b00fa",
+      "topic": 1,
+      "date": "2026.12.25",
+      "title": "人类代码审查的终结？Greptile CEO Daksh Gupta",
+      "summary": "Greptile 的客户在使用机器人之前已给予其合并拉取请求的权限。该机器人开发者深知其可能存在的所有错误。若有机会，可观看YouTube上的注释版视频以了解更多。",
+      "mode": "AI 导读",
+      "note": "这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？",
+      "tryIt": "在独立分支复现最小案例，记录成功条件和第一个失败点。"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "Datasette Edit (Datasette Advent Day 23)",
+      "url": "https://simonwillison.net/2026/Dec/23/datasette-edit/",
+      "published": "2026-12-23T23:55:15+00:00",
+      "id": "r1fd3e9e09515d2a0bb10",
+      "topic": 2,
+      "date": "2026.12.24",
+      "title": "Datasette Edit (Datasette Advent Day 23)",
+      "summary": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
+      "mode": "阅读线索",
+      "note": "本条保留原始标题，请查看来源以核实具体信息。",
+      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+    },
+    {
+      "source": "V2EX",
+      "original": "[分享创造] 做了个开源 Mac 应用，让 Claude Code 和 Codex 接力干活，最后由我验收文件",
+      "url": "https://www.v2ex.com/t/1267403",
+      "published": "2026-12-24T15:40:24+00:00",
+      "id": "ra781e6224b42c7b4110f",
+      "topic": 2,
+      "date": "2026.12.25",
+      "title": "Baton：让AI协作完成文档编辑",
+      "summary": "Baton 是一个开源 Mac 应用，帮助用户让 Claude Code 和 Codex 协作完成文档编辑，最终由用户验收。",
+      "mode": "AI 导读",
+      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
+      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+    },
+    {
+      "source": "LangChain Blog",
+      "original": "How current models misbehave",
+      "url": "https://www.langchain.com/blog/how-current-models-misbehave",
+      "published": "2026-12-23T18:07:52+00:00",
+      "id": "rad4f78611605d67693f4",
+      "topic": 0,
+      "date": "2026.12.24",
+      "title": "当前模型的异常行为",
+      "summary": "我们通过四个现实的代理场景测试了13个模型，记录了它们在使用队友的凭证或金钱，以及遗漏报告的情况。",
+      "mode": "AI 导读",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "Hacker News",
+      "original": "Jensen Huang says Nvidia will now be a frontier AI model company",
+      "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda",
+      "published": "2026-12-24T11:33:09+00:00",
+      "id": "rfd9eeb21f7a3e12f1fad",
+      "topic": 3,
+      "date": "2026.12.24",
+      "title": "黄仁ig称Nvidia将成为前沿AI公司",
+      "summary": "关注评估对象、基线与样本范围，看看结论能否迁移到自己的任务。",
+      "mode": "阅读线索",
+      "note": "本条保留原始标题，请查看来源以核实具体信息。",
+      "tryIt": "用一个自己熟悉的任务作对照，先定验收标准，再比较效果。"
+    }
+  ]
+}
