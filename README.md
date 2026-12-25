@@ -2,7 +2,7 @@
 
 [每日简报](https://kickastone.github.io/stackread/) · [订阅 RSS](https://kickastone.github.io/stackread/feed.xml) · [运行记录](https://github.com/KickaStone/stackread/actions/workflows/daily.yml) · [离线样刊](DEMO.md)
 
-每天日本时间 07:17（北京时间 06:17）触发。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送前三篇与当期链接。没有新内容时更新首页，保留往期，不发空消息。
+每天日本时间 07:17（北京时间 06:17）首次触发，08:17、09:17、11:17（日本时间）补查。当天已归档且推送状态为 sent 时，定时补查会直接退出。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送前三篇与当期链接。没有新内容时更新首页，保留往期，不发空消息。
 
 首页和日期链接 `?date=YYYY-MM-DD` 共用 Codex Feed 版式。每篇先显示标题和摘要，来源、日期、笔记、原文和收藏排在下方。用日期菜单回看往期，按 `/` 搜索本期和信息源。收藏可以跨期查看。
 

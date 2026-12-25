@@ -1,7 +1,8 @@
 name: Daily
 on:
   schedule:
-    - cron: '17 22 * * *' # 07:17 Asia/Tokyo on the next calendar day
+    # 07:17 Tokyo, with recovery checks at 08:17, 09:17 and 11:17.
+    - cron: '17 0,2,22,23 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,22 +26,36 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      done: ${{ steps.guard.outputs.done }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Check current Tokyo edition
+        id: guard
+        run: |
+          day=$(TZ=Asia/Tokyo date +%F)
+          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "issues/$day.json" ]] && grep -qx sent "delivery/$day.txt" 2>/dev/null; then
+            echo 'done=true' >> "$GITHUB_OUTPUT"
+            echo "$day was already published and delivered."
+          fi
+      - if: steps.guard.outputs.done != 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Verify pipeline
+        if: steps.guard.outputs.done != 'true'
         run: python -m unittest discover -b -s tests
       - name: Prepare local Chinese summaries
-        if: vars.SKIP_MODEL != '1'
+        if: steps.guard.outputs.done != 'true' && vars.SKIP_MODEL != '1'
         run: |
           if [ "${{ inputs.dry_run }}" = true ] || [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
             bash scripts/model.sh || echo '::warning::Model unavailable. Using original titles.'
           fi
       - name: Collect and select articles
+        if: steps.guard.outputs.done != 'true'
         run: |
           if [ "${{ inputs.dry_run }}" = true ]; then
             mv issues .cache-previous
@@ -50,7 +65,8 @@ jobs:
             python scripts/site.py
             python -c "import json; d=json.load(open('dist/latest.json')); print('Feeds, articles, summaries:',d['active'],len(d['articles']),sum(a['mode']=='AI 导读' for a in d['articles']))"
           fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.guard.outputs.done != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: editions
           path: issues/*.json
@@ -58,7 +74,7 @@ jobs:
           retention-days: 2
 
   build:
-    if: inputs.dry_run != true
+    if: needs.generate.outputs.done != 'true' && inputs.dry_run != true
     needs: generate
     runs-on: ubuntu-24.04
     timeout-minutes: 6
