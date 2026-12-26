@@ -2,6 +2,13 @@
 import re
 from difflib import SequenceMatcher
 
+QUESTIONS = [
+    '作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。',
+    '这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？',
+    '先核对支持的版本、权限和使用前提，再判断是否值得试用。',
+    '关注评估对象、基线与样本范围，看看结论能否迁移到自己的任务。'
+]
+
 COMMUNITY = {'Hacker News', 'V2EX'}
 PUSH_LIMIT = 3
 MIN_EXCERPT = 55
@@ -23,6 +30,8 @@ def clean_excerpt(item):
     section = re.search(r'\bExecutive summary\b\s*(?:Overview\b)?', text, re.I)
     if section and len(text[section.end():].strip()) >= MIN_EXCERPT:
         text = text[section.end():].strip()
+    # HTML text nodes often leave spaces before punctuation around links.
+    text = re.sub(r'\s+([,.;:!?，。；！？])', r'\1', text)
     text = re.sub(r'https?://\S+', '', text)
     text = re.sub(r'\s*(?:\d*\s*comments?|read more|continue reading|查看评论|阅读全文)[.…\s]*$',
                   '', text, flags=re.I)
@@ -39,11 +48,12 @@ def field_error(value, field, source):
     """Validate the fields independently. Never log untrusted model responses."""
     if not isinstance(value, str) or not CHINESE.search(value):
         return 'missing_chinese'
-    if not (4 <= len(value) <= 60 if field == 'title' else 16 <= len(value) <= MAX_SUMMARY):
+    low, high = (4, 60) if field == 'title' else (16, MAX_SUMMARY)
+    if not low <= len(value) <= high:
         return 'length'
     if re.search(r'https?[:/]|www\.|[<>@\x00-\x1f]|(.)\1{5}', value, re.I) or PROMOTION.search(value):
         return 'unsafe'
-    if field == 'summary' and re.search(r'[?？]|阅读线索|暂无摘要|请查看原文|原文未提供', value):
+    if field == 'summary' and (value in QUESTIONS or re.search(r'[?？]|阅读线索|暂无摘要|请查看原文|原文未提供', value)):
         return 'placeholder'
     # Exact numeric tokens: 9 is not supported by 90, nor 50% by 50.
     pattern = r'\d+(?:\.\d+)*%?'
@@ -67,7 +77,8 @@ def pushable(item):
             and item.get('mode') in ('AI 导读', '编辑选读')
             and CHINESE.search(item['title']) and len(item['title']) <= 100
             and CHINESE.search(item['summary']) and 16 <= len(item['summary']) <= MAX_SUMMARY
-            and not re.search('[?？]', item['summary'])
+            and item['summary'] not in QUESTIONS and not re.search('[?？]', item['summary'])
+            and not any(PROMOTION.search(item[k]) for k in ('title', 'summary'))
             and not repeated(item['title'], item['summary']))
 
 

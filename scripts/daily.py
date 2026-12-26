@@ -6,7 +6,7 @@ import json
 import re
 import sys
 from collect import ROOT, JST, UTC, collect, timestamp, feeds
-from quality import COMMUNITY, MIN_EXCERPT, PROMOTION, PUSH_LIMIT, clean_excerpt, pushable
+from quality import COMMUNITY, MIN_EXCERPT, PROMOTION, PUSH_LIMIT, QUESTIONS, clean_excerpt, pushable
 from summarize import editor
 
 TOPICS = ['工程方法', '项目实战', 'Skills 与工具', '研究观察']
@@ -15,12 +15,6 @@ KEYWORDS = [
     r'\b(building|built|production|case study|lessons|experience|rust|golang|sandbox(?:es)?|how we|shipped)\b|实战|复盘',
     r'\b(skills?|mcp|cli|codex|claude code|sdk|copilot|tools?)\b|开源|插件',
     r'\b(llms?|openai|artificial intelligence|ai|transformers?|inference|gpt|qwen|claude|gemini|deepseek|benchmarks?|machine learning)\b|大模型|人工智能',
-]
-QUESTIONS = [
-    '作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。',
-    '这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？',
-    '先核对支持的版本、权限和使用前提，再判断是否值得试用。',
-    '关注评估对象、基线与样本范围，看看结论能否迁移到自己的任务。'
 ]
 PRACTICE = [
     '挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。',
@@ -83,7 +77,9 @@ def select(rows, history, now, limit=8, stats=None):
         if row['id'] in seen:
             stats['history'] += 1
             continue
-        if PROMOTION.search(row['original']) or PROMOTION.search(row['excerpt'][:120]):
+        if (PROMOTION.search(row['original']) or PROMOTION.search(row['excerpt'][:120])
+                or (row['source'] in COMMUNITY and re.search(
+                    r'欢迎.{0,6}试用|邀请码|优惠码|注册即送|限时免费', row['excerpt']))):
             stats['promotion'] += 1
             continue
         a = dict(row, excerpt=clean_excerpt(row))
@@ -92,6 +88,9 @@ def select(rows, history, now, limit=8, stats=None):
             stats['off_topic_or_excluded'] += 1
             continue
         score, a['topic'] = result
+        if score <= 0 and a['source'] in COMMUNITY:
+            stats['low_signal_community'] += 1
+            continue
         a['candidate'] = score > 0 and a['source'] not in COMMUNITY and len(a['excerpt']) >= MIN_EXCERPT
         a['backfill'] = published < start
         if a['backfill'] and not a['candidate']:
@@ -141,7 +140,7 @@ def article(item, draft):
 
 
 def edition(rows, count, history, now):
-    stats = Counter()
+    stats = Counter(candidates=0, promotion=0, short_excerpt=0, retry=0)
     candidates = select(rows, history, now, stats=stats)
     picks, other, sources = [], [], set()
     with editor(stats) as generate:
@@ -168,7 +167,7 @@ def edition(rows, count, history, now):
                 stats['invalid_reserve'] += 1
     # Keep all Telegram links on the page, even if the first eight were web-only.
     articles = (picks + other)[:8]
-    stats.update(feeds=count, available_sources=len({a['source'] for a in candidates}),
+    stats.update(feeds=count, candidate_sources=len({a['source'] for a in candidates}),
                  web=len(articles), summaries=sum(bool(a['summary']) for a in articles),
                  backfill=sum(a['backfill'] for a in picks), push=len(picks))
     print('Quality:', json.dumps(stats, sort_keys=True))
