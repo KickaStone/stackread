@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-26",
+  "created": "2026-12-26T02:20:40.576838+00:00",
+  "active": 27,
+  "total": 28,
+  "articles": [
+    {
+      "source": "Simon Willison",
+      "original": "How I build and release Datasette plugins (Datasette Advent Day 25)",
+      "url": "https://simonwillison.net/2026/Dec/25/building-datasette-plugins/",
+      "published": "2026-12-25T11:31:54+00:00",
+      "id": "r4bb83deed9165c198c07",
+      "topic": 1,
+      "date": "2026.12.25",
+      "title": "How I build and release Datasette plugins (Datasette Advent Day 25)",
+      "summary": "这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？",
+      "mode": "阅读线索",
+      "note": "本条保留原始标题，请查看来源以核实具体信息。",
+      "tryIt": "在独立分支复现最小案例，记录成功条件和第一个失败点。"
+    },
+    {
+      "source": "V2EX",
+      "original": "[推广] [开源] kiro 掉 claude 模型 改了几天的 Kiro 反代，多号连跑 30 多小时没掉，缓存 90%或者自定义",
+      "url": "https://www.v2ex.com/t/1267707",
+      "published": "2026-12-25T14:50:14+00:00",
+      "id": "ra5abd04ed181d19b8fc6",
+      "topic": 2,
+      "date": "2026.12.25",
+      "title": "Kiro反代开源，支持多号连跑30+小时",
+      "summary": "Kiro反代开源，支持多号连跑30+小时，可导入CC Switch使用，支持Anthropic、OpenAI等接口，可授权Kiro号，支持自定义Key，适合测试与开发",
+      "mode": "AI 导读",
+      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
+      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "Pelican brass band Christmas carols",
+      "url": "https://simonwillison.net/2026/Dec/25/pelican-brass-band/",
+      "published": "2026-12-25T15:45:33+00:00",
+      "id": "r249103414a4ff87be269",
+      "topic": 3,
+      "date": "2026.12.26",
+      "title": "Pelican brass band Christmas carols",
+      "summary": "关注评估对象、基线与样本范围，看看结论能否迁移到自己的任务。",
+      "mode": "阅读线索",
+      "note": "本条保留原始标题，请查看来源以核实具体信息。",
+      "tryIt": "用一个自己熟悉的任务作对照，先定验收标准，再比较效果。"
+    },
+    {
+      "source": "Hacker News",
+      "original": "Bash is the only tool a coding agent needs",
+      "url": "https://ytimesy.com/blog/bash-only",
+      "published": "2026-12-26T00:25:10+00:00",
+      "id": "r581a940e6abd641077ca",
+      "topic": 0,
+      "date": "2026.12.26",
+      "title": "Bash 是编码代理唯一工具的资讯概述（评论）",
+      "summary": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "mode": "阅读线索",
+      "note": "本条保留原始标题，请查看来源以核实具体信息。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    }
+  ]
+}
