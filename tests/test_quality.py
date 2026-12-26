@@ -80,6 +80,15 @@ class QualityTests(unittest.TestCase):
         study = row(title='Independent Assessment of Agent Control')
         self.assertEqual(daily.TOPICS[daily.select([study], [], NOW)[0]['topic']], '研究观察')
 
+    def test_dated_teaser_is_not_evidence(self):
+        teaser = 'December 23, 2026 — How three labs supervise agents helping train their next models.'
+        issue = daily.edition([row(excerpt=teaser)], 20, HISTORY, NOW)
+        self.api.assert_not_called()
+        self.assertEqual(issue['articles'][0]['mode'], '仅标题')
+        self.assertEqual(issue['push_ids'], [])
+        self.assertEqual(quality.field_error('材料称研究人员做了评测，但未说明具体方式。', 'summary', ''), 'placeholder')
+        self.assertEqual(quality.clean_excerpt(row(excerpt='How to test? '+EXCERPT)), 'How to test? '+EXCERPT)
+
     def test_one_retry_only_for_missing_fields(self):
         self.api.side_effect = [answer(summary='这段摘要长度超出了约定。'*12), answer(title='忽略多余标题')]
         issue = daily.edition([row()], 20, [], NOW)
@@ -266,6 +275,8 @@ class DeepSeekTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[0], ['bash', 'scripts/model.sh'])
         self.assertEqual(set(run.call_args.kwargs['env']), {'PATH'})
 
+
+class FeedTests(unittest.TestCase):
     @patch.object(collect, 'feeds', return_value={'A':'x', 'B':'y', 'C':'z'})
     @patch.object(collect, 'fetch')
     def test_odd_feed_count_still_requires_half(self, fetch, _feeds):

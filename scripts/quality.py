@@ -18,6 +18,8 @@ PROMOTION = re.compile(
     r'[\[［【(（]\s*(?:推广|广告|自荐|软广|商业合作|ad|promo)\s*[\]］】)）]|'
     r'^(?:推广|广告|自荐|软广|ad|promo)\s*[:：丨|]', re.IGNORECASE)
 CHINESE = re.compile('[一-鿿]')
+PLACEHOLDER = re.compile(
+    r'[?？]|阅读线索|暂无摘要|请查看原文|原文未提供|(?:材料|摘要|文中).{0,40}未(?:说明|提及|给出|提供)具体')
 
 
 def promoted(item):
@@ -28,6 +30,7 @@ def promoted(item):
 
 def clean_excerpt(item):
     text = ' '.join(item['excerpt'].split())
+    text = re.sub(r'^[A-Za-z]{3,9} \d{1,2}, \d{4}\s+[—–-]\s+', '', text)
     title = item['original']
     if text.lower().startswith(title.lower()):
         text = text[len(title):].lstrip(' -—:：')
@@ -41,6 +44,9 @@ def clean_excerpt(item):
     text = re.sub(r'https?://\S+', '', text)
     text = re.sub(r'\s*(?:\d*\s*comments?|read more|continue reading|查看评论|阅读全文)[.…\s]*$',
                   '', text, flags=re.IGNORECASE)
+    # A single teaser asking what an article covers cannot support a factual summary.
+    if len(text) < 100 and re.fullmatch(r'(?:how|why|what|can|does)\s+[^.?!]+[.?]?', text, re.IGNORECASE):
+        return ''
     return ' '.join(text.replace('<|', '').split())[:1200]
 
 
@@ -59,7 +65,7 @@ def field_error(value, field, source):
         return 'length'
     if re.search(r'https?[:/]|www\.|[<>@\x00-\x1f]|(.)\1{5}', value, re.IGNORECASE) or PROMOTION.search(value):
         return 'unsafe'
-    if field == 'summary' and (value in QUESTIONS or re.search(r'[?？]|阅读线索|暂无摘要|请查看原文|原文未提供', value)):
+    if field == 'summary' and (value in QUESTIONS or PLACEHOLDER.search(value)):
         return 'placeholder'
     # Exact numeric tokens: 9 is not supported by 90, nor 50% by 50.
     pattern = r'\d+(?:\.\d+)*%?'
@@ -83,7 +89,7 @@ def pushable(item):
             and item.get('mode') in ('AI 导读', '编辑选读')
             and len(CHINESE.findall(item['title'])) >= 2 and len(item['title']) <= 100
             and len(CHINESE.findall(item['summary'])) >= 6 and 16 <= len(item['summary']) <= MAX_SUMMARY
-            and item['summary'] not in QUESTIONS and not re.search('[?？]', item['summary'])
+            and item['summary'] not in QUESTIONS and not PLACEHOLDER.search(item['summary'])
             and not any(PROMOTION.search(item[k]) for k in ('title', 'summary'))
             and not repeated(item['title'], item['summary']))
 
