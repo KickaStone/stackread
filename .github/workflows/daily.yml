@@ -32,7 +32,7 @@ on:
         default: true
 
 concurrency:
-  group: stackread-production
+  group: stackread-${{ inputs.dry_run && github.run_id || 'production' }}
   # A site update must not displace a pending morning run, or vice versa.
   queue: max
 
@@ -72,13 +72,7 @@ jobs:
       - name: Verify pipeline
         if: steps.guard.outputs.done != 'true'
         run: python -m unittest discover -b -s tests
-      - name: Prepare local Chinese summaries
-        if: github.event_name != 'push' && steps.guard.outputs.done != 'true' && vars.SKIP_MODEL != '1'
-        run: |
-          if [ "${{ inputs.dry_run }}" = true ] || [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
-            bash scripts/model.sh || echo '::warning::Local fallback unavailable.'
-          fi
-      - name: Collect and select articles
+      - name: Collect public feeds
         if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
         run: |
           if [ "${{ inputs.dry_run }}" = true ] || [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
@@ -87,6 +81,7 @@ jobs:
       - name: Generate summaries from cached public feeds
         if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
         env:
+          STACKREAD_PREPARE_LOCAL: '1'
           SKIP_MODEL: ${{ vars.SKIP_MODEL }}
           DEEPSEEK_API_KEY: ${{ vars.SKIP_MODEL != '1' && secrets.DEEPSEEK_API_KEY || '' }}
           REPLAY_DATE: ${{ inputs.replay_date }}

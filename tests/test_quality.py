@@ -256,3 +256,19 @@ class DeepSeekTests(unittest.TestCase):
             summarize.deepseek('dummy-secret', 'system prompt', 'public excerpt')
         connection.return_value.request.assert_called_once()
         response.read.assert_not_called()
+
+    @patch.dict('os.environ', STACKREAD_PREPARE_LOCAL='1', DEEPSEEK_API_KEY='dummy-secret')
+    @patch.object(summarize.subprocess, 'run')
+    def test_failed_local_setup_is_isolated_and_fails_closed(self, run):
+        run.return_value.returncode = 1
+        with summarize.local_server() as server:
+            self.assertIsNone(server)
+        self.assertEqual(run.call_args.args[0], ['bash', 'scripts/model.sh'])
+        self.assertEqual(set(run.call_args.kwargs['env']), {'PATH'})
+
+    @patch.object(collect, 'feeds', return_value={'A':'x', 'B':'y', 'C':'z'})
+    @patch.object(collect, 'fetch')
+    def test_odd_feed_count_still_requires_half(self, fetch, _feeds):
+        fetch.side_effect = lambda pair: (pair[0], [row()] if pair[0] == 'A' else [])
+        with self.assertRaises(RuntimeError):
+            collect.collect()
