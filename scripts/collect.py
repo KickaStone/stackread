@@ -21,6 +21,7 @@ def feeds():
     doc = ET.parse(ROOT / 'stackread.opml')
     sources = {x.get('text'): x.get('xmlUrl') for x in doc.findall('.//outline')}
     sources['OpenAI News'] = 'https://openai.com/news/rss.xml'
+    sources['BAIR Blog'] = 'https://bair.berkeley.edu/blog/feed.xml'
     for repo in ['openai/codex', 'anthropics/claude-code', 'obra/superpowers', 'github/spec-kit']:
         sources[repo] = f'https://github.com/{repo}/releases.atom'
     return sources
@@ -112,7 +113,7 @@ def collect():
         data = dict(pool.map(fetch, sources.items()))
     active = [k for k, v in data.items() if v]
     print(f'{len(active)}/{len(data)} feeds available')
-    if len(active) < len(data) // 2:
+    if 2 * len(active) < len(data):
         raise RuntimeError('Too few sources available. Keeping existing publication.')
     return [a for items in data.values() for a in items], len(active)
 

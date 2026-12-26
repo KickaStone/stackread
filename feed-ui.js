@@ -15,10 +15,10 @@ function article(a){
  const repeatsTitle=a.note==='原文标题 · '+a.original;
  return `<article id="${a.id}">
   <h2><button class="headline" id="title-${a.id}" ${disclosure}>${headline(a.title)}</button></h2>
-  <p>${a.summary}</p>
+  ${a.summary?`<p>${a.summary}</p>`:''}
   <div class="story-foot">
    <div class="by">${tag(a)}<strong translate="no">${a.source}</strong><span class="published">${a.date}</span></div>
-   ${a.mode?`<span class="mode">${a.mode}</span>`:''}
+   ${a.mode?`<span class="mode">${a.backfill?'近期补读':a.mode}</span>`:''}
    <div class="actions">
     <button ${disclosure} aria-describedby="title-${a.id}"><span>展开笔记</span>${icon('down')}</button>
     <a href="${a.url}" ${ext} aria-label="阅读原文，${a.title}，在新标签页打开">阅读原文 ${icon('up')}</a>

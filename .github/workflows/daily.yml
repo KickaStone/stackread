@@ -22,13 +22,17 @@ on:
         description: 'Test a fresh collection and generation only, without publication or push'
         type: boolean
         default: false
+      replay_date:
+        description: 'Optional archive date YYYY-MM-DD for dry_run (re-read feeds with the original cutoff)'
+        type: string
+        default: ''
       notify:
         description: 'Send this edition to Telegram if not yet delivered'
         type: boolean
         default: true
 
 concurrency:
-  group: stackread-production
+  group: stackread-${{ inputs.dry_run && github.run_id || 'production' }}
   # A site update must not displace a pending morning run, or vice versa.
   queue: max
 
@@ -37,7 +41,7 @@ permissions:
 
 jobs:
   generate:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.dry_run)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -45,15 +49,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ inputs.dry_run && github.sha || 'main' }}
           persist-credentials: false
       - name: Check current Tokyo edition
         id: guard
+        env:
+          REPLAY_DATE: ${{ inputs.replay_date }}
         run: |
+          if [[ -n "$REPLAY_DATE" && "${{ inputs.dry_run }}" != true ]]; then
+            echo "::error::Replays require dry_run."
+            exit 1
+          fi
           day=$(TZ=Asia/Tokyo date +%F)
-          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "issues/$day.json" ]] && grep -qx sent "delivery/$day.txt" 2>/dev/null; then
+          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "issues/$day.json" ]] && grep -Eqx 'sent|skipped' "delivery/$day.txt" 2>/dev/null; then
             echo 'done=true' >> "$GITHUB_OUTPUT"
-            echo "$day was already published and delivered."
+            echo "$day already resolved. duplicate_prevented=1"
           fi
       - if: steps.guard.outputs.done != 'true'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -62,33 +72,35 @@ jobs:
       - name: Verify pipeline
         if: steps.guard.outputs.done != 'true'
         run: python -m unittest discover -b -s tests
-      - name: Prepare local Chinese summaries
-        if: github.event_name != 'push' && steps.guard.outputs.done != 'true' && vars.SKIP_MODEL != '1'
-        run: |
-          if [ "${{ inputs.dry_run }}" = true ] || [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
-            bash scripts/model.sh || echo '::warning::Model unavailable. Using original titles.'
-          fi
-      - name: Collect and select articles
+      - name: Collect public feeds
         if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
         run: |
-          if [ "${{ inputs.dry_run }}" = true ]; then
-            mv issues .cache-previous
+          if [ "${{ inputs.dry_run }}" = true ] || [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
+            python scripts/collect.py
           fi
-          python scripts/daily.py
+      - name: Generate summaries from cached public feeds
+        if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
+        env:
+          STACKREAD_PREPARE_LOCAL: '1'
+          SKIP_MODEL: ${{ vars.SKIP_MODEL }}
+          DEEPSEEK_API_KEY: ${{ vars.SKIP_MODEL != '1' && secrets.DEEPSEEK_API_KEY || '' }}
+          REPLAY_DATE: ${{ inputs.replay_date }}
+        run: |
           if [ "${{ inputs.dry_run }}" = true ]; then
-            python scripts/site.py
-            python -c "import json; d=json.load(open('dist/latest.json')); print('Feeds, articles, summaries:',d['active'],len(d['articles']),sum(a['mode']=='AI 导读' for a in d['articles']))"
+            python scripts/site.py --cached --preview="$REPLAY_DATE"
+          else
+            python scripts/daily.py --cached
           fi
       - if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: editions
-          path: issues/*.json
+          path: ${{ inputs.dry_run && '.cache/preview/' || 'issues/*.json' }}
           if-no-files-found: error
           retention-days: 2
 
   build:
-    if: needs.generate.outputs.done != 'true' && inputs.dry_run != true
+    if: github.ref == 'refs/heads/main' && needs.generate.outputs.done != 'true' && inputs.dry_run != true
     needs: generate
     runs-on: ubuntu-24.04
     timeout-minutes: 6
