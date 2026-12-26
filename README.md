@@ -16,6 +16,8 @@
 
 ## 部署与恢复
 
+正式站点的样式、模板、脚本或订阅清单合入 `main` 后，[Daily 工作流](.github/workflows/daily.yml) 会用已有归档重新发布 Pages，随后比对线上首页与构建产物的 SHA-256。即使当天已推送，也会更新页面。这个流程跳过采集、模型、归档写入和 Telegram 通知。仅修改样刊、文档、日报归档或投递记录不会触发发布。新增网页构建输入时，请同步更新工作流的 `push.paths`。
+
 仓库 Pages 的 Build and deployment 选择 GitHub Actions。默认分支为 main。工作流需允许写入简报归档和推送状态。公开仓库里的 issues/ 和 delivery/ 仅放公开内容和状态，切勿放入收件人或密钥。网页只发布 dist/ 中的静态文件。
 
 在 Settings → Secrets and variables → Actions 添加 TELEGRAM_BOT_TOKEN 与 TELEGRAM_CHAT_ID。先在目标对话启动机器人，或为机器人配置目标频道的发消息权限。缺少任一项时仍发布网页和 RSS。配置后从 Actions → Daily → Run workflow 运行一次即可补发当期。取消勾选 notify 可只发布。手动重跑复用当期数据。
