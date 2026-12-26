@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 import xml.etree.ElementTree as ET
 from collect import ROOT
+from quality import shortlist
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -16,10 +17,14 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def message(issue, base):
-    items=issue['articles']
+    items=shortlist(issue)
+    if not items:
+        return ''
     lines=['栈读 · AI 工程简报',issue['date']+'  /  '+str(len(items))+' 篇选读']
-    for i,item in enumerate(items[:3],1):
-        lines.extend(['',f"{i}. {item['title'][:100]}",item['summary'][:140]])
+    for i,item in enumerate(items,1):
+        label = '近期补读 · ' if item.get('backfill') else ''
+        lines.extend(['', f"{i}. {item['title']}", item['summary'],
+                      f"{label}{item['source']} · {item['date']}"])
     lines.extend(['','完整简报  '+base+'?date='+issue['date']])
     return '\n'.join(lines)
 
@@ -69,39 +74,42 @@ def send(token, chat, text):
 
 
 def deliver(issue, base, folder, persist=commit, post=send):
-    if not issue['articles']:
-        print('No new articles. No push.')
+    state=folder/(issue['date']+'.txt')
+    if state.exists():
+        previous=state.read_text().strip()
+        if previous in ('sent','skipped'):
+            print('Delivery already resolved:',previous,'duplicate_prevented=1')
+            return
+        if previous!='rejected':
+            raise RuntimeError('Check Telegram before manually resolving pending delivery.')
+    folder.mkdir(exist_ok=True,parents=True)
+    text=message(issue,base)
+    if not text:
+        state.write_text('skipped\n')
+        persist(state)
+        print('No eligible articles. Telegram skipped, messages_sent=0')
         return
     token=os.getenv('TELEGRAM_BOT_TOKEN','').strip()
     chat=os.getenv('TELEGRAM_CHAT_ID','').strip()
     if not token or not chat:
         print('::warning::Telegram disabled. Set both repository secrets, then run Daily again.')
         return
-    state=folder/(issue['date']+'.txt')
-    if state.exists():
-        previous=state.read_text().strip()
-        if previous=='sent':
-            print('Already sent. Skipping duplicate.')
-            return
-        if previous!='rejected':
-            raise RuntimeError('Check Telegram before manually resolving pending delivery.')
-    folder.mkdir(exist_ok=True,parents=True)
     state.write_text('pending\n')
     persist(state)
-    status=post(token,chat,message(issue,base))
+    status=post(token,chat,text)
     if status!='pending':
         state.write_text(status+'\n')
         persist(state)
     if status!='sent':
         raise RuntimeError('Telegram '+status+'. See delivery recovery in README.')
-    print('Telegram delivery confirmed.')
+    print('Telegram delivery confirmed. messages_sent=1')
 
 
 if __name__=='__main__':
     issue=json.loads(sorted((ROOT/'issues').glob('????-??-??.json'))[-1].read_text())
     base=sys.argv[1].rstrip('/')+'/'
     if '--preview' in sys.argv:
-        print(message(issue,base))
+        print(message(issue,base) or 'No eligible articles. Telegram skipped.')
     else:
         verify_live(issue,base)
         if '--send' in sys.argv:

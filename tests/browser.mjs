@@ -22,7 +22,9 @@ try{
  const ids=await page.locator('article').evaluateAll(nodes=>nodes.map(a=>a.id));
  await count('link[rel=alternate][href="feed.xml"],.intro a[href="feed.xml"]',2);
  await count('.cover',0);
- await count('.stories article > h2:first-child + p + .story-foot + .notes[hidden]',total);
+ await count('.stories article > h2:first-child ~ .story-foot + .notes[hidden]',total);
+ const linksOnly=await page.locator('.stories article .mode').filter({hasText:'仅标题'}).count();
+ await count('.stories article > h2:first-child + p + .story-foot',total-linksOnly);
  await count('.story-foot .actions .mark',total);
  await count('.story-foot .actions a[target="_blank"]',total);
  if(!total)await count('.stories .empty',1);

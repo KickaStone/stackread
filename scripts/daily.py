@@ -6,12 +6,13 @@ import json
 import re
 import sys
 from collect import ROOT, JST, UTC, collect, timestamp, feeds
-from summarize import summarize
+from quality import COMMUNITY, MIN_EXCERPT, PROMOTION, PUSH_LIMIT, clean_excerpt, pushable
+from summarize import editor
 
 TOPICS = ['工程方法', '项目实战', 'Skills 与工具', '研究观察']
 KEYWORDS = [
-    r'\b(agent(s|ic)?|harness|workflow|prompt|context|evals?|testing|coding|traces?|debugging)\b|智能体|编程|评测',
-    r'\b(building|built|production|case study|lessons|experience|rust|golang|sandbox(es)?|how we|shipped)\b|实战|复盘',
+    r'\b(agent(?:s|ic)?|harness|workflow|prompt|context|evals?|testing|coding|traces?|debugging)\b|智能体|编程|评测',
+    r'\b(building|built|production|case study|lessons|experience|rust|golang|sandbox(?:es)?|how we|shipped)\b|实战|复盘',
     r'\b(skills?|mcp|cli|codex|claude code|sdk|copilot|tools?)\b|开源|插件',
     r'\b(llms?|openai|artificial intelligence|ai|transformers?|inference|gpt|qwen|claude|gemini|deepseek|benchmarks?|machine learning)\b|大模型|人工智能',
 ]
@@ -29,34 +30,42 @@ PRACTICE = [
 ]
 
 
+RESEARCH = re.compile(r'\b(?:benchmarks?|stud(?:y|ies)|evaluat\w*|experiments?|measure\w*|'
+                      r'assess\w*|datasets?|training|fine-tuning|latency|throughput)\b|'
+                      r'评测|实验|基准|实测|训练|推理性能', re.I)
+EXCLUDE = re.compile(r'\b(?:alpha|beta|rc|nightly|funding|webinar|hiring)\b|融资|招聘|抽奖', re.I)
+
+
 def rank(a, now):
-    title = a['original']
-    if re.search(r'(?i)(?:\b(?:alpha|beta|rc|nightly|sponsored|funding|webinar|hiring)\b|融资|招聘|抽奖)', title):
-        return None
-    release = '/' in a['source']
-    if release and len(a['excerpt'])<60:
+    title, source = a['original'], a['source']
+    release = '/' in source
+    if EXCLUDE.search(title) or (release and len(a['excerpt']) < 60):
         return None
     age = (now - timestamp(a['published'])).total_seconds()/3600
     if age < 0:
         return None
     text = title + ' ' + a['excerpt'][:380]
-    if a['source'] in ('V2EX','Hacker News') and not re.search(
-            r'\b(ai|agent(s|ic)?|claude|llms?|codex|openai|mcp|gpt|gemini|deepseek|qwen)\b|大模型|智能体',title,re.I):
+    if source in COMMUNITY and not re.search(
+            r'\b(ai|agent(?:s|ic)?|claude|llms?|codex|openai|mcp|gpt|gemini|deepseek|qwen)\b|大模型|智能体',title,re.I):
         return None
     hits = [len(set(re.findall(p,text.lower())))+2*bool(re.search(p,title,re.I)) for p in KEYWORDS]
-    if not any(hits) and not release:
+    # Merely mentioning a model name is not a finding or an engineering practice.
+    if not release and not any(hits[:3]) and not (hits[3] and RESEARCH.search(text)):
         return None
     topic = 2 if release else hits.index(max(hits))
     score = min(16,sum(hits)*2) + (6 if topic<3 else 0) + (6 if release else 0)
     score += 4 if len(a['excerpt'])>65 else 0
-    if a['source'] in ('V2EX','Hacker News'):
+    if source in COMMUNITY:
         score -= 13
-    if a['source'] in ('Simon Willison','Latent Space','METR'):
+    if source in ('Simon Willison','Latent Space','METR'):
         score += 5
     return score - age/5, topic
 
 
-def select(rows, history, now, limit=8):
+def select(rows, history, now, limit=8, stats=None):
+    """Rank the usual window first, then a bounded reserve for failed or missing summaries."""
+    if stats is None:
+        stats = Counter()
     recent = [a for issue in history[-30:] for a in issue['articles']]
     seen = {a['id'] for a in recent}
     titles = [a['original'].lower() for a in recent]
@@ -64,47 +73,108 @@ def select(rows, history, now, limit=8):
     if history:
         start = max(now-timedelta(days=7), min(now-timedelta(hours=36),
                     timestamp(history[-1]['created'])-timedelta(hours=3)))
+    earliest = min(start, now-timedelta(hours=96))
     choices = []
-    for a in rows:
-        if a['id'] in seen or timestamp(a['published']) < start:
+    for row in rows:
+        published = timestamp(row['published'])
+        if not earliest <= published <= now:
             continue
-        result = rank(a,now)
-        if result:
-            score, topic = result
-            choices.append((score,dict(a,topic=topic)))
+        stats['in_window'] += 1
+        if row['id'] in seen:
+            stats['history'] += 1
+            continue
+        if PROMOTION.search(row['original']) or PROMOTION.search(row['excerpt'][:120]):
+            stats['promotion'] += 1
+            continue
+        a = dict(row, excerpt=clean_excerpt(row))
+        result = rank(a, now)
+        if result is None:
+            stats['off_topic_or_excluded'] += 1
+            continue
+        score, a['topic'] = result
+        a['candidate'] = score > 0 and a['source'] not in COMMUNITY and len(a['excerpt']) >= MIN_EXCERPT
+        a['backfill'] = published < start
+        if a['backfill'] and not a['candidate']:
+            stats['weak_reserve'] += 1
+            continue
+        stats['candidates'] += 1
+        choices.append((score, a))
+
+    choices.sort(key=lambda x: (x[1]['backfill'], not x[1]['candidate'], -x[0]))
     counts, selected = Counter(), []
-    for score,a in sorted(choices,key=lambda x:-x[0]):
+    windows = Counter()
+    for _, a in choices:
         source = a['source']
         title = a['original'].lower()
-        if counts[source] >= (1 if '/' in source or source in ('Hacker News','V2EX') else 2) or a['id'] in seen:
+        if windows[a['backfill']] >= (2*PUSH_LIMIT if a['backfill'] else limit):
+            stats['window_limit'] += 1
             continue
-        if any(SequenceMatcher(None,title,t).ratio()>.89 for t in titles):
+        if counts[source] >= (1 if '/' in source or source in COMMUNITY else 2):
+            stats['source_limit'] += 1
             continue
-        counts[source]+=1
+        if a['id'] in seen or any(SequenceMatcher(None,title,t).ratio()>.89 for t in titles):
+            stats['duplicate'] += 1
+            continue
+        windows[a['backfill']] += 1
+        counts[source] += 1
         titles.append(title)
         seen.add(a['id'])
         selected.append(a)
-        if len(selected)>=limit:
-            break
     return selected
 
 
+def article(item, draft):
+    a = dict(item)
+    del a['excerpt'], a['candidate']
+    t = a['topic']
+    a['date'] = timestamp(a['published']).astimezone(JST).strftime('%Y.%m.%d')
+    a['title'] = draft.get('title', a['original'])
+    if '/' in a['source'] and a['source'].split('/')[-1].lower() not in a['title'].lower():
+        a['title'] = a['source'].split('/')[-1] + ' · ' + a['title']
+    a['summary'] = draft.get('summary', '')
+    a['mode'] = 'AI 导读' if a['summary'] else '仅标题'
+    if a['summary'] and a['source'] in COMMUNITY:
+        a['mode'] = '社区自述'
+    a['note'] = QUESTIONS[t]
+    a['tryIt'] = PRACTICE[t]
+    return a
+
+
 def edition(rows, count, history, now):
-    items = select(rows,history,now)
-    translations = summarize(items)
-    for a,zh in zip(items,translations,strict=True):
-        t = a['topic']
-        a['date'] = timestamp(a['published']).astimezone(JST).strftime('%Y.%m.%d')
-        a['title'] = zh['title'] if zh else a['original']
-        if '/' in a['source'] and a['source'].split('/')[-1].lower() not in a['title'].lower():
-            a['title'] = a['source'].split('/')[-1] + ' · ' + a['title']
-        a['summary'] = zh['summary'] if zh and zh.get('summary') else QUESTIONS[t]
-        a['mode'] = 'AI 导读' if zh and zh.get('summary') else '阅读线索'
-        a['note'] = QUESTIONS[t] if a['mode']=='AI 导读' else '本条保留原始标题，请查看来源以核实具体信息。'
-        a['tryIt'] = PRACTICE[t]
-        del a['excerpt']
+    stats = Counter()
+    candidates = select(rows, history, now, stats=stats)
+    picks, other, sources = [], [], set()
+    with editor(stats) as generate:
+        for item in candidates:
+            source = item['source']
+            if item['backfill']:
+                if len(picks) == PUSH_LIMIT:
+                    break
+                if source in sources:
+                    stats['same_source'] += 1
+                    continue
+            draft = {}
+            if len(item['excerpt']) >= MIN_EXCERPT:
+                draft = generate(item)
+            else:
+                stats['short_excerpt'] += 1
+            a = article(item, draft)
+            if item['candidate'] and pushable(a) and source not in sources and len(picks) < PUSH_LIMIT:
+                sources.add(source)
+                picks.append(a)
+            elif not item['backfill']:
+                other.append(a)
+            else:
+                stats['invalid_reserve'] += 1
+    # Keep all Telegram links on the page, even if the first eight were web-only.
+    articles = (picks + other)[:8]
+    stats.update(feeds=count, available_sources=len({a['source'] for a in candidates}),
+                 web=len(articles), summaries=sum(bool(a['summary']) for a in articles),
+                 backfill=sum(a['backfill'] for a in picks), push=len(picks))
+    print('Quality:', json.dumps(stats, sort_keys=True))
     return {'date': now.astimezone(JST).date().isoformat(), 'created':now.isoformat(),
-            'active':count,'total':len(feeds()),'articles':items}
+            'active':count,'total':len(feeds()),'articles':articles,
+            'push_ids': [a['id'] for a in picks]}
 
 
 def publish(path, now, fetch=collect):

@@ -21,6 +21,7 @@ def feeds():
     doc = ET.parse(ROOT / 'stackread.opml')
     sources = {x.get('text'): x.get('xmlUrl') for x in doc.findall('.//outline')}
     sources['OpenAI News'] = 'https://openai.com/news/rss.xml'
+    sources['BAIR Blog'] = 'https://bair.berkeley.edu/blog/feed.xml'
     for repo in ['openai/codex', 'anthropics/claude-code', 'obra/superpowers', 'github/spec-kit']:
         sources[repo] = f'https://github.com/{repo}/releases.atom'
     return sources

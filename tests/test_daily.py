@@ -1,3 +1,4 @@
+from collections import Counter
 import json
 import sys
 import tempfile
@@ -24,13 +25,15 @@ def sample():
 
 class Tests(unittest.TestCase):
     def test_summary_guard(self):
-        keys=['中文标题','中文导读']
-        raw={'中文标题':'An English title','中文导读':'检查这七个问题。'}
-        checked=summarize.validate(raw,keys,sample(),'Seven questions')
-        self.assertEqual(checked['title'],sample()['original'])
-        self.assertIn('七',checked['summary'])
-        raw['中文导读']='性能提高了99%。'
-        self.assertIsNone(summarize.validate(raw,keys,sample(),'Seven questions'))
+        item = dict(sample(), excerpt='Seven questions to test agent workflows and check assumptions before shipping.')
+        raw = {'中文标题': 'An English title', '中文导读': '作者用七个问题检查工作流发布前的假设。',
+               '依据': 'Seven questions to test agent workflows'}
+        checked = summarize.rewrite(item, lambda *_: json.dumps(raw), Counter())
+        self.assertNotIn('title', checked)
+        self.assertIn('七', checked['summary'])
+        raw.update(中文标题='发布前检查工作流的七个问题', 中文导读='作者说，检查后工作流的性能提高了99%。')
+        self.assertEqual(summarize.rewrite(item, lambda *_: json.dumps(raw), Counter()),
+                         {'title': raw['中文标题']})
 
     def test_chat_match(self):
         updates=[{'message':{'text':'other','chat':{'id':7}}},
@@ -51,7 +54,10 @@ class Tests(unittest.TestCase):
         self.assertEqual([i.text for i in xml.findall('channel/item/link')],
                          ['https://example.org/?date=2026-12-25','https://example.org/?date=2026-12-24'])
         self.assertIn('Improving MCP tools',site.render([empty,today,yesterday]))
-        notify.deliver(empty,'https://example.org/',None,post=lambda *_:self.fail('empty edition'))
+        with tempfile.TemporaryDirectory() as folder:
+            notify.deliver(empty,'https://example.org/',Path(folder),persist=lambda _:None,
+                           post=lambda *_:self.fail('empty edition'))
+            self.assertEqual((Path(folder)/'2026-12-26.txt').read_text().strip(),'skipped')
 
     @patch.dict('os.environ',SKIP_MODEL='1')
     def test_daily_site(self):
@@ -113,6 +119,9 @@ class Tests(unittest.TestCase):
     @patch.dict('os.environ',TELEGRAM_BOT_TOKEN='dummy',TELEGRAM_CHAT_ID='123',SKIP_MODEL='1')
     def test_delivery(self):
         issue=daily.edition([sample()],25,[],NOW)
+        item=issue['articles'][0]
+        item.update(mode='编辑选读',title='工作流测试',summary='一组回归测试检查发布前的代码和配置是否符合预期。')
+        issue['push_ids']=[item['id']]
         with tempfile.TemporaryDirectory() as folder:
             states=[]
             def run(status):
