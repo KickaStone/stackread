@@ -2,7 +2,7 @@
 
 [每日简报](https://kickastone.github.io/stackread/) · [订阅 RSS](https://kickastone.github.io/stackread/feed.xml) · [运行记录](https://github.com/KickaStone/stackread/actions/workflows/daily.yml) · [离线样刊](DEMO.md)
 
-每天日本时间 07:17（北京时间 06:17）首次触发，08:17、09:17、11:17（日本时间）补查。当天已归档且推送状态为 sent 时，定时补查会直接退出。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送前三篇与当期链接。没有新内容时更新首页，保留往期，不发空消息。
+每天日本时间 07:17（北京时间 06:17）首次触发，08:17、09:17、11:17（日本时间）补查。当天已归档且推送状态为 `sent` 或 `skipped` 时，定时补查会直接退出。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送最多三篇合格导读与当期链接。没有新内容时更新首页，保留往期，不发空消息。
 
 首页和日期链接 `?date=YYYY-MM-DD` 共用 Codex Feed 版式。每篇先显示标题和摘要，来源、日期、笔记、原文和收藏排在下方。用日期菜单回看往期，按 `/` 搜索本期和信息源。收藏可以跨期查看。
 
@@ -10,9 +10,13 @@
 
 ## 内容与运行
 
-采集 stackread.opml 中的 23 个订阅源、OpenAI News 和 4 个 GitHub Releases 源。采集时间以日本日期归档。首次取最近 72 小时，后续至少覆盖 36 小时，漏跑最多回看 7 天。按关键词、时效和来源多样性挑选最多 8 条，跨 30 期按链接与标题相似度去重。低于一半来源成功时中止，保留线上版本。
+采集 stackread.opml 中的 23 个订阅源、OpenAI News、[BAIR Blog](https://bair.berkeley.edu/blog/) 和 4 个 GitHub Releases 源。只读取固定订阅地址，不追踪帖子里的外链。成功来源不足一半时中止，保留线上版本。
 
-在 GitHub 托管的 Linux x64 运行器上，使用 [llama.cpp](https://github.com/ggml-org/llama.cpp) 和 [Qwen3 1.7B 的 GGUF 量化版](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) 处理公开标题与订阅摘要。下载文件用固定 SHA-256 核验。生成过程没有外部模型 API，也不需要模型密钥。模型可能误译专名或遗漏信息，请查看原文。仅有标题、模型不可用或校验失败时显示阅读线索。设置仓库变量 SKIP_MODEL=1 可禁用模型。首期导读经过人工校订。
+- **网页和 RSS** 每期最多 8 条，按日本日期归档。首次覆盖 72 小时，日常至少 36 小时，漏跑最多回看 7 天。跨 30 期按链接和相似标题去重。明确推广在生成前排除。仅提到模型名的内容还需要工程或研究线索。
+- **Telegram** 先从新稿选出有中文标题和具体导读的正分条目，每个来源最多一篇。少于三篇时，才尝试用 96 小时内未入选过的文章补充。补读保留订阅源的发布日期，标为「近期补读」。社区自述和仅标题链接只进入网页和 RSS。没有合格导读就不发消息。
+- **生成与校验** 清除重复标题、末尾标签和 Comments 等占位内容。材料不足 55 字符时保留原始链接。分别检查标题和导读，只给未通过的字段一次重写机会。导读限制为 16 至 90 个字符，需提供能在订阅摘要中逐字找到的依据。数字、英文专名和标题重复检查只能过滤部分错误，请以原文为准。通用阅读问题只放在展开笔记里。
+
+在 GitHub Actions 中配置仓库密钥 `DEEPSEEK_API_KEY` 后，生成步骤使用 [DeepSeek Flash](https://api-docs.deepseek.com/) 的 [JSON 输出](https://api-docs.deepseek.com/guides/json_mode/)，会产生 API 用量。每次只提供单条公开来源名、原题和最多 1200 字符的订阅摘要。接口不可用或未配置密钥时，工作流才下载并校验 [llama.cpp](https://github.com/ggml-org/llama.cpp) 和 [Qwen3 1.7B](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF)，执行本地推理。仓库变量 `SKIP_MODEL=1` 同时关闭两种模型，新一期只发布链接。
 
 ## 部署与恢复
 
@@ -22,7 +26,10 @@
 
 在 Settings → Secrets and variables → Actions 添加 TELEGRAM_BOT_TOKEN 与 TELEGRAM_CHAT_ID。先在目标对话启动机器人，或为机器人配置目标频道的发消息权限。缺少任一项时仍发布网页和 RSS。配置后从 Actions → Daily → Run workflow 运行一次即可补发当期。取消勾选 notify 可只发布。手动重跑复用当期数据。
 
+新归档的 `push_ids` 记录本期推送名单，空数组表示无合格条目。旧归档沿用原格式，通知时仍检查来源、推广标记和导读。投递状态在核对已部署网页后单独写入 `delivery/YYYY-MM-DD.txt`。
+
 - sent 表示 Telegram API 已确认，同期跳过。
+- skipped 表示本期无需通知。定时补查会跳过，未向 Telegram 发出请求。
 - rejected 表示明确拒绝。修正凭据或权限后重跑。
 - pending 表示结果未确认。先查聊天记录，确实收到就把对应 delivery/YYYY-MM-DD.txt 改为 sent，确认未收到才改为 rejected 并重跑。这样能避免网络异常时自动重复发送。
 - 若 GitHub 因仓库不活跃暂停定时工作流，请在 Actions 中重新启用。
@@ -44,6 +51,15 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 若不知道会话 ID，可在本机终端运行 `python3 scripts/chat_id.py`。脚本使用隐藏输入获取 Bot Token，请在目标 Telegram 对话发送屏幕上的随机命令。脚本只显示匹配消息的会话 ID，不写文件、不发送消息、不更改 Webhook。已配置 Webhook 的机器人请从现有接收程序查看 chat.id。
 
-在 Actions → Daily 手动运行时，勾选 dry_run 会用最新订阅数据另做一次采集与生成检查，不改动已发布简报、不执行推送。
+在 Actions → Daily 勾选 `dry_run` 后可以试跑指定分支。可选的 `replay_date` 必须与 `dry_run` 一起使用。它按归档中的生成时刻截断重新采集的订阅，并用之前各期去重。预览只上传 `editions` 构件，保留两天，不部署、不写回仓库、不发送 Telegram。预览中的日期链接仍指向线上正式版。
+
+本地可用同一份采集缓存反复比较。运行后查看 `.cache/preview/telegram.txt` 和 `.cache/preview/index.html`。本地若无 API 密钥，可先运行 `bash scripts/model.sh` 准备模型。
+
+```sh
+python3 scripts/collect.py
+python3 scripts/site.py --cached --preview 2026-12-26
+```
+
+[12 月 26 日前后对照](docs/quality-2026-12-26.md)保留了两版消息。滚动订阅源可能已移除部分历史条目，重跑时可核对日志中的原链接命中数和模型输入的 SHA-256 前 16 位。`Quality` 汇总候选、拒绝原因、重写次数、有效导读、补读和推送篇数。投递日志单独记录确认、跳过和防重结果。
 
 本地另有浏览器回归检查。安装 Playwright 和 Chromium 后，运行 `node tests/browser.mjs` 检查构建目录，或追加线上站点 URL 检查已部署的版本。测试在独立的临时浏览器中进行，不读取实际收藏或发送通知。
