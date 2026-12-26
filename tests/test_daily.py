@@ -137,3 +137,27 @@ class Tests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 run('sent')
             self.assertEqual(states[-1],'pending')
+
+    @patch.dict('os.environ',SKIP_MODEL='1')
+    def test_preview_uses_the_archived_cutoff_and_only_prior_history(self):
+        with tempfile.TemporaryDirectory() as folder:
+            archive=Path(folder)/'issues'
+            out=Path(folder)/'preview'
+            past=NOW-timedelta(days=1)
+            old=dict(sample(),published=past.isoformat())
+            daily.publish(archive,past,lambda:([old],20))
+            fresh=dict(sample(),id='r'+'3'*20,original='MCP tools')
+            future=dict(sample(),id='r'+'4'*20,original='Testing Agent workflows',published=(NOW+timedelta(hours=1)).isoformat())
+            daily.publish(archive,NOW,lambda:([fresh],20))
+            daily.publish(archive,NOW+timedelta(days=1),lambda:([future],20))
+            before={p:p.read_bytes() for p in archive.iterdir()}
+            site.preview('https://example.org/','2026-12-24',lambda:([old,fresh,future],20),archive=archive,out=out)
+            self.assertEqual(before,{p:p.read_bytes() for p in archive.iterdir()})
+            issue=json.loads((out/'latest.json').read_text())
+            self.assertEqual(issue['created'],NOW.isoformat())
+            self.assertEqual([a['id'] for a in issue['articles']],[fresh['id']])
+            self.assertNotIn(future['id'],(out/'index.html').read_text())
+            self.assertNotIn('2026-12-25',(out/'feed.xml').read_text())
+            self.assertIn('仅标题',(out/'feed.xml').read_text())
+            self.assertIn('skipped',(out/'telegram.txt').read_text())
+            self.assertFalse((Path(folder)/'delivery').exists())

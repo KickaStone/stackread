@@ -1,11 +1,12 @@
 """Build a self-contained site, stable dated links and an RSS 2.0 digest."""
-from datetime import date, datetime
-from email.utils import format_datetime
-from html import escape
 import json
 import re
 import xml.etree.ElementTree as ET
-from collect import ROOT, JST, UTC, canonical, collect, timestamp
+from datetime import date, datetime
+from email.utils import format_datetime
+from html import escape
+
+from collect import JST, ROOT, UTC, canonical, collect, timestamp
 from daily import TOPICS, edition
 from notify import message
 

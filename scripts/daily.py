@@ -1,20 +1,30 @@
 """Generate at most one dated edition per Tokyo day."""
-from collections import Counter
-from datetime import datetime, timedelta
-from difflib import SequenceMatcher
 import json
 import re
 import sys
-from collect import ROOT, JST, UTC, collect, timestamp, feeds
-from quality import COMMUNITY, MIN_EXCERPT, PROMOTION, PUSH_LIMIT, QUESTIONS, clean_excerpt, pushable
+from collections import Counter
+from datetime import datetime, timedelta
+from difflib import SequenceMatcher
+
+from collect import JST, ROOT, UTC, collect, feeds, timestamp
+from quality import (
+    COMMUNITY,
+    MIN_EXCERPT,
+    PUSH_LIMIT,
+    QUESTIONS,
+    clean_excerpt,
+    promoted,
+    pushable,
+)
 from summarize import editor
 
+WEB_LIMIT = 8
 TOPICS = ['工程方法', '项目实战', 'Skills 与工具', '研究观察']
 KEYWORDS = [
     r'\b(agent(?:s|ic)?|harness|workflow|prompt|context|evals?|testing|coding|traces?|debugging)\b|智能体|编程|评测',
     r'\b(building|built|production|case study|lessons|experience|rust|golang|sandbox(?:es)?|how we|shipped)\b|实战|复盘',
     r'\b(skills?|mcp|cli|codex|claude code|sdk|copilot|tools?)\b|开源|插件',
-    r'\b(llms?|openai|artificial intelligence|ai|transformers?|inference|gpt|qwen|claude|gemini|deepseek|benchmarks?|machine learning)\b|大模型|人工智能',
+    r'\b(llms?|openai|artificial intelligence|ai|transformers?|inference|gpt|qwen|claude|gemini|deepseek|benchmarks?|machine learning|neural networks?|deep learning)\b|大模型|人工智能',
 ]
 PRACTICE = [
     '挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。',
@@ -26,8 +36,8 @@ PRACTICE = [
 
 RESEARCH = re.compile(r'\b(?:benchmarks?|stud(?:y|ies)|evaluat\w*|experiments?|measure\w*|'
                       r'assess\w*|datasets?|training|fine-tuning|latency|throughput)\b|'
-                      r'评测|实验|基准|实测|训练|推理性能', re.I)
-EXCLUDE = re.compile(r'\b(?:alpha|beta|rc|nightly|funding|webinar|hiring)\b|融资|招聘|抽奖', re.I)
+                      r'评测|实验|基准|实测|训练|推理性能', re.IGNORECASE)
+EXCLUDE = re.compile(r'\b(?:alpha|beta|rc|nightly|funding|webinar|hiring)\b|融资|招聘|抽奖', re.IGNORECASE)
 
 
 def rank(a, now):
@@ -40,9 +50,9 @@ def rank(a, now):
         return None
     text = title + ' ' + a['excerpt'][:380]
     if source in COMMUNITY and not re.search(
-            r'\b(ai|agent(?:s|ic)?|claude|llms?|codex|openai|mcp|gpt|gemini|deepseek|qwen)\b|大模型|智能体',title,re.I):
+            r'\b(ai|agent(?:s|ic)?|claude|llms?|codex|openai|mcp|gpt|gemini|deepseek|qwen)\b|大模型|智能体',title,re.IGNORECASE):
         return None
-    hits = [len(set(re.findall(p,text.lower())))+2*bool(re.search(p,title,re.I)) for p in KEYWORDS]
+    hits = [len(set(re.findall(p,text.lower())))+2*bool(re.search(p,title,re.IGNORECASE)) for p in KEYWORDS]
     # Merely mentioning a model name is not a finding or an engineering practice.
     if not release and not any(hits[:3]) and not (hits[3] and RESEARCH.search(text)):
         return None
@@ -53,10 +63,14 @@ def rank(a, now):
         score -= 13
     if source in ('Simon Willison','Latent Space','METR'):
         score += 5
+    # A study about agents still belongs under research, even if 'agent' dominates the hits.
+    if not release and re.search(
+            r'\b(?:assessments?|studies|study|benchmarks?|evaluation|experiments?)\b|研究报告|评测', title, re.IGNORECASE):
+        topic = 3
     return score - age/5, topic
 
 
-def select(rows, history, now, limit=8, stats=None):
+def select(rows, history, now, limit=WEB_LIMIT, stats=None):
     """Rank the usual window first, then a bounded reserve for failed or missing summaries."""
     if stats is None:
         stats = Counter()
@@ -77,9 +91,7 @@ def select(rows, history, now, limit=8, stats=None):
         if row['id'] in seen:
             stats['history'] += 1
             continue
-        if (PROMOTION.search(row['original']) or PROMOTION.search(row['excerpt'][:120])
-                or (row['source'] in COMMUNITY and re.search(
-                    r'欢迎.{0,6}试用|邀请码|优惠码|注册即送|限时免费', row['excerpt']))):
+        if promoted(row):
             stats['promotion'] += 1
             continue
         a = dict(row, excerpt=clean_excerpt(row))
@@ -162,15 +174,19 @@ def edition(rows, count, history, now):
                 sources.add(source)
                 picks.append(a)
             elif not item['backfill']:
+                if source in sources:
+                    stats['same_source'] += 1
                 other.append(a)
             else:
                 stats['invalid_reserve'] += 1
-    # Keep all Telegram links on the page, even if the first eight were web-only.
-    articles = (picks + other)[:8]
+    # A successful reserve pick can displace a lower-priority web-only link.
+    articles = (picks + other)[:WEB_LIMIT]
     stats.update(feeds=count, candidate_sources=len({a['source'] for a in candidates}),
                  web=len(articles), summaries=sum(bool(a['summary']) for a in articles),
                  backfill=sum(a['backfill'] for a in picks), push=len(picks))
     print('Quality:', json.dumps(stats, sort_keys=True))
+    if not picks:
+        print('No qualified notification. Publishing web and RSS only.')
     return {'date': now.astimezone(JST).date().isoformat(), 'created':now.isoformat(),
             'active':count,'total':len(feeds()),'articles':articles,
             'push_ids': [a['id'] for a in picks]}

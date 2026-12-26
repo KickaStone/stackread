@@ -15,9 +15,15 @@ MIN_EXCERPT = 55
 MAX_SUMMARY = 90
 PROMOTION = re.compile(
     r'\b(?:sponsored|advertorial|paid promotion|advertisement)\b|'
-    r'[\[【(（]\s*(?:推广|广告|自荐|软广|商业合作|ad|promo)\s*[\]】)）]|'
-    r'^(?:推广|广告|自荐|软广|ad|promo)\s*[:：丨|]', re.I)
+    r'[\[［【(（]\s*(?:推广|广告|自荐|软广|商业合作|ad|promo)\s*[\]］】)）]|'
+    r'^(?:推广|广告|自荐|软广|ad|promo)\s*[:：丨|]', re.IGNORECASE)
 CHINESE = re.compile('[一-鿿]')
+
+
+def promoted(item):
+    return (PROMOTION.search(item['original']) or PROMOTION.search(item['excerpt'][:120])
+            or (item['source'] in COMMUNITY and re.search(
+                r'欢迎.{0,6}试用|邀请码|优惠码|注册即送|限时免费', item['excerpt'])))
 
 
 def clean_excerpt(item):
@@ -25,16 +31,16 @@ def clean_excerpt(item):
     title = item['original']
     if text.lower().startswith(title.lower()):
         text = text[len(title):].lstrip(' -—:：')
-    text = re.split(r'\s+Tags:\s+', text, maxsplit=1, flags=re.I)[0]
+    text = re.split(r'\s+Tags:\s+', text, maxsplit=1, flags=re.IGNORECASE)[0]
     # Some research feeds start with a long PDF download / access preamble.
-    section = re.search(r'\bExecutive summary\b\s*(?:Overview\b)?', text, re.I)
+    section = re.search(r'\bExecutive summary\b\s*(?:Overview\b)?', text, re.IGNORECASE)
     if section and len(text[section.end():].strip()) >= MIN_EXCERPT:
         text = text[section.end():].strip()
     # HTML text nodes often leave spaces before punctuation around links.
     text = re.sub(r'\s+([,.;:!?，。；！？])', r'\1', text)
     text = re.sub(r'https?://\S+', '', text)
     text = re.sub(r'\s*(?:\d*\s*comments?|read more|continue reading|查看评论|阅读全文)[.…\s]*$',
-                  '', text, flags=re.I)
+                  '', text, flags=re.IGNORECASE)
     return ' '.join(text.replace('<|', '').split())[:1200]
 
 
@@ -46,12 +52,12 @@ def repeated(title, summary):
 
 def field_error(value, field, source):
     """Validate the fields independently. Never log untrusted model responses."""
-    if not isinstance(value, str) or not CHINESE.search(value):
+    if not isinstance(value, str) or len(CHINESE.findall(value)) < (2 if field == 'title' else 6):
         return 'missing_chinese'
     low, high = (4, 60) if field == 'title' else (16, MAX_SUMMARY)
     if not low <= len(value) <= high:
         return 'length'
-    if re.search(r'https?[:/]|www\.|[<>@\x00-\x1f]|(.)\1{5}', value, re.I) or PROMOTION.search(value):
+    if re.search(r'https?[:/]|www\.|[<>@\x00-\x1f]|(.)\1{5}', value, re.IGNORECASE) or PROMOTION.search(value):
         return 'unsafe'
     if field == 'summary' and (value in QUESTIONS or re.search(r'[?？]|阅读线索|暂无摘要|请查看原文|原文未提供', value)):
         return 'placeholder'
@@ -66,7 +72,7 @@ def field_error(value, field, source):
     for word in re.findall('[a-z]{2,}', value.lower()):
         if word not in words and word+'s' not in words:
             return 'name'
-    if '代理' in value and re.search(r'\bagents?\b', source, re.I):
+    if '代理' in value and re.search(r'\bagents?\b', source, re.IGNORECASE):
         return 'agent_translation'
     return None
 
@@ -75,8 +81,8 @@ def pushable(item):
     """Also applied to older, edited and manually retried archives."""
     return (item['source'] not in COMMUNITY and not PROMOTION.search(item['original'])
             and item.get('mode') in ('AI 导读', '编辑选读')
-            and CHINESE.search(item['title']) and len(item['title']) <= 100
-            and CHINESE.search(item['summary']) and 16 <= len(item['summary']) <= MAX_SUMMARY
+            and len(CHINESE.findall(item['title'])) >= 2 and len(item['title']) <= 100
+            and len(CHINESE.findall(item['summary'])) >= 6 and 16 <= len(item['summary']) <= MAX_SUMMARY
             and item['summary'] not in QUESTIONS and not re.search('[?？]', item['summary'])
             and not any(PROMOTION.search(item[k]) for k in ('title', 'summary'))
             and not repeated(item['title'], item['summary']))
