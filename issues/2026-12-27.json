@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-27",
+  "created": "2026-12-26T23:50:29.956974+00:00",
+  "active": 29,
+  "total": 29,
+  "articles": [
+    {
+      "source": "Latent Space",
+      "original": "Do AI Models Know When They’re Cheating? — Daniel Balsam, Goodfire CTO",
+      "url": "https://latent.space/p/goodfire-2/",
+      "published": "2026-12-26T23:44:20+00:00",
+      "id": "rdc08eefd188398fa6f23",
+      "topic": 3,
+      "backfill": false,
+      "date": "2026.12.27",
+      "title": "Daniel Balsam 称模型知道自己何时作弊",
+      "summary": "Goodfire CTO Daniel Balsam 认为，模型其实知道自己何时在作弊。材料还提到一个编码 Agent 能识别出某种情况，但细节未展开。",
+      "mode": "AI 导读",
+      "note": "关注评估对象、基线与样本范围，看看结论能否迁移到自己的任务。",
+      "tryIt": "用一个自己熟悉的任务作对照，先定验收标准，再比较效果。"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "datasette-sparklines 0.1",
+      "url": "https://simonwillison.net/2026/Dec/25/datasette-sparklines/",
+      "published": "2026-12-25T08:57:27+00:00",
+      "id": "r64ff10c9281d930c6dac",
+      "topic": 1,
+      "backfill": true,
+      "date": "2026.12.25",
+      "title": "Simon Willison 发布 datasette-sparklines 0.1",
+      "summary": "Simon Willison 发布了 datasette-sparklines 0.1。这个插件是他在录制视频时构建的。",
+      "mode": "AI 导读",
+      "note": "这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？",
+      "tryIt": "在独立分支复现最小案例，记录成功条件和第一个失败点。"
+    },
+    {
+      "source": "LangChain Blog",
+      "original": "How to Build a Company Coding Agent with LangSmith",
+      "url": "https://www.langchain.com/blog/how-to-build-a-company-coding-agent",
+      "published": "2026-12-23T02:13:07+00:00",
+      "id": "r392041a5ebb335fd8d55",
+      "topic": 0,
+      "backfill": true,
+      "date": "2026.12.23",
+      "title": "用 LangSmith 搭建公司编码 Agent",
+      "summary": "教程演示如何用 LangSmith Managed Agents 搭建公司编码 Agent。它在沙箱中写代码并提交拉取请求供人工审批。",
+      "mode": "AI 导读",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "V2EX",
+      "original": "[分享创造] 做了个离线 CLI，帮 Codex、Claude Code 和 Cursor 排查 MCP 和技能配置",
+      "url": "https://www.v2ex.com/t/1267862",
+      "published": "2026-12-26T14:19:45+00:00",
+      "id": "r59b7eecfa482b27931ab",
+      "topic": 2,
+      "backfill": false,
+      "date": "2026.12.26",
+      "title": "Agent Doctor 离线排查 MCP 与技能配置",
+      "summary": "Agent Doctor 把同名技能重复安装、MCP 启动失败等问题定位到配置文件、服务名或技能目录。它默认只读，不执行配置命令也不连接 MCP 服务，且仅做静态检查。",
+      "mode": "社区自述",
+      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
+      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+    }
+  ],
+  "push_ids": [
+    "rdc08eefd188398fa6f23",
+    "r64ff10c9281d930c6dac",
+    "r392041a5ebb335fd8d55"
+  ]
+}
