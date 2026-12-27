@@ -14,8 +14,12 @@ on:
       - scripts/site.py
       - .github/workflows/daily.yml
   schedule:
-    # 07:17 Tokyo, with recovery checks at 08:17, 09:17 and 11:17.
-    - cron: '17 0,2,22,23 * * *'
+    # Rolling checks cover delayed events. The guard opens at 07:17 Tokyo.
+    - cron: '17 * * * *'
+      timezone: Asia/Tokyo
+    # Extra opportunities every 20 minutes through 09:17.
+    - cron: '37,57 7,8 * * *'
+      timezone: Asia/Tokyo
   workflow_dispatch:
     inputs:
       dry_run:
@@ -26,6 +30,10 @@ on:
         description: 'Optional archive date YYYY-MM-DD for dry_run (re-read feeds with the original cutoff)'
         type: string
         default: ''
+      only_if_due:
+        description: 'Apply the scheduled Tokyo time and delivery checks (ignored for dry runs)'
+        type: boolean
+        default: false
       notify:
         description: 'Send this edition to Telegram if not yet delivered'
         type: boolean
@@ -55,15 +63,15 @@ jobs:
         id: guard
         env:
           REPLAY_DATE: ${{ inputs.replay_date }}
+          SCHEDULE: ${{ github.event.schedule || github.event_name }}
+          CHECK_DUE: ${{ github.event_name == 'schedule' || (inputs.only_if_due && !inputs.dry_run) }}
         run: |
           if [[ -n "$REPLAY_DATE" && "${{ inputs.dry_run }}" != true ]]; then
             echo "::error::Replays require dry_run."
             exit 1
           fi
-          day=$(TZ=Asia/Tokyo date +%F)
-          if [[ "$GITHUB_EVENT_NAME" == schedule && -f "issues/$day.json" ]] && grep -Eqx 'sent|skipped' "delivery/$day.txt" 2>/dev/null; then
-            echo 'done=true' >> "$GITHUB_OUTPUT"
-            echo "$day already resolved. duplicate_prevented=1"
+          if [[ "$CHECK_DUE" == true ]]; then
+            python3 scripts/check_schedule.py
           fi
       - if: steps.guard.outputs.done != 'true'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
