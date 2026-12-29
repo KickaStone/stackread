@@ -14,8 +14,9 @@ on:
       - scripts/site.py
       - .github/workflows/daily.yml
   schedule:
-    # 07:17 Tokyo, with recovery checks at 08:17, 09:17 and 11:17.
-    - cron: '17 0,2,22,23 * * *'
+    # 07:00 Tokyo, with recovery checks at 08:17, 09:17 and 11:17.
+    - cron: '0 22 * * *'
+    - cron: '17 0,2,23 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
