@@ -2,7 +2,7 @@
 
 [每日简报](https://kickastone.github.io/stackread/) · [订阅 RSS](https://kickastone.github.io/stackread/feed.xml) · [运行记录](https://github.com/KickaStone/stackread/actions/workflows/daily.yml) · [离线样刊](DEMO.md)
 
-每天以日本时间 07:17（北京时间 06:17）为首发目标。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送最多三篇合格导读与当期链接。没有新内容时更新首页，保留往期，不发空消息。
+每天以日本时间 07:00（北京时间 06:00）为首发目标。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送最多三篇合格导读与当期链接。没有新内容时更新首页，保留往期，不发空消息。
 
 首页和日期链接 `?date=YYYY-MM-DD` 共用 Codex Feed 版式。每篇先显示标题和摘要，来源、日期、笔记、原文和收藏排在下方。用日期菜单回看往期，按 `/` 搜索本期和信息源。收藏可以跨期查看。
 
@@ -20,9 +20,9 @@
 
 ## 部署与恢复
 
-[GitHub 的定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟或丢失。Daily 每小时的第 17 分钟检查一次，并在日本时间 07:37、07:57、08:37、08:57 加查。即使早前的事件延迟了几小时，也可以在到达后补上当天日报。一天共 28 个计划检查点，实际启动时间由 GitHub 决定。
+[GitHub 的定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟或丢失。Daily 在日本时间 07:00 首次触发，每小时的第 17 分钟检查一次，并在日本时间 07:37、07:57、08:37、08:57 加查。即使早前的事件延迟了几小时，也可以在到达后补上当天日报。一天共 29 个计划检查点，实际启动时间由 GitHub 决定。
 
-- 定时任务按启动时的东京日期判断。07:17 前退出，23:40 起留出生成任务所需的 20 分钟，避免跨日。07:17 至 09:17 每 20 分钟有一次机会。
+- 定时任务按启动时的东京日期判断。07:00 前退出，23:40 起留出生成任务所需的 20 分钟，避免跨日。07:17 至 09:17 每 20 分钟有一次机会。
 - 当天已归档且状态是 `sent` 或 `skipped` 时直接退出。若为 `pending`，会提示人工核对。以上情况均不采集、不调用模型、不部署、不推送。
 - 若所有定时事件都没有到达，可从 Actions → Daily 手动勾选 `only_if_due`，或运行下方命令。它与定时任务共用时间和投递检查，默认会发送尚未投递的合格简报。普通手动重跑保持原行为，`dry_run` 预览忽略此开关。
 

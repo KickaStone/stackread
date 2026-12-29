@@ -8,8 +8,8 @@ from collect import JST, ROOT
 
 def skip_reason(root: Path, now: datetime) -> str | None:
     local = now.astimezone(JST)
-    if local.time() < time(7, 17):
-        return 'Before the 07:17 Tokyo edition.'
+    if local.time() < time(7, 0):
+        return 'Before the 07:00 Tokyo edition.'
     # Keep the full 20-minute generate job within this Tokyo date.
     if local.time() >= time(23, 40):
         return 'Too close to Tokyo midnight to start generation.'

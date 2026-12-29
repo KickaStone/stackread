@@ -14,7 +14,9 @@ on:
       - scripts/site.py
       - .github/workflows/daily.yml
   schedule:
-    # Rolling checks cover delayed events. The guard opens at 07:17 Tokyo.
+    # Rolling checks cover delayed events. The guard opens at 07:00 Tokyo.
+    - cron: '0 7 * * *'
+      timezone: Asia/Tokyo
     - cron: '17 * * * *'
       timezone: Asia/Tokyo
     # Extra opportunities every 20 minutes through 09:17.

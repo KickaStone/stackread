@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-28",
+  "created": "2026-12-28T02:08:33.825448+00:00",
+  "active": 28,
+  "total": 29,
+  "articles": [
+    {
+      "source": "Simon Willison",
+      "original": "Endings and Beginnings",
+      "url": "https://simonwillison.net/2026/Dec/27/endings-and-beginnings/",
+      "published": "2026-12-27T11:54:04+00:00",
+      "id": "r0a8fe079a7b55dc6bffa",
+      "topic": 0,
+      "backfill": false,
+      "date": "2026.12.27",
+      "title": "Armin Ronacher 回顾 agentic engineering 现状",
+      "summary": "Armin Ronacher 在年终回顾中审视 agentic engineering 的现状与下一步。他担心选择退出的人，其声音和经验恰恰最需要用来指引方向。",
+      "mode": "AI 导读",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "You Can't Force People to Fix Things: An Interview with Colin Percival",
+      "url": "https://simonwillison.net/2026/Dec/27/hn-51072289/",
+      "published": "2026-12-27T10:05:56+00:00",
+      "id": "r447b87e5e785ae3e965b",
+      "topic": 0,
+      "backfill": false,
+      "date": "2026.12.27",
+      "title": "Simon Willison 谈 coding agents 与技术债",
+      "summary": "Simon Willison 说，重度使用 coding agents 后，他对技术债的容忍度大幅下降。",
+      "mode": "AI 导读",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "V2EX",
+      "original": "[分享创造] [开源] 做了个按提示词缓存成本自动交接长会话的本地插件（支持 Claude Code / DSH）",
+      "url": "https://www.v2ex.com/t/1268060",
+      "published": "2026-12-28T01:30:50+00:00",
+      "id": "r78acd2a36238cbcd2a15",
+      "topic": 2,
+      "backfill": false,
+      "date": "2026.12.28",
+      "title": "Session Watcher 按缓存成本自动交接长会话",
+      "summary": "插件按 prompt cache 成本判断切换时机，只带必要工作集到新会话。它不改写历史，靠原样日志加索引回读保留细节。",
+      "mode": "社区自述",
+      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
+      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+    }
+  ],
+  "push_ids": [
+    "r0a8fe079a7b55dc6bffa"
+  ]
+}
