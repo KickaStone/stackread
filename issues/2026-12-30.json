@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-30",
+  "created": "2026-12-30T02:30:19.426053+00:00",
+  "active": 28,
+  "total": 29,
+  "articles": [
+    {
+      "source": "LangChain Blog",
+      "original": "How we built raven-1 to evaluate million-token agent trajectories",
+      "url": "https://www.langchain.com/blog/how-we-built-raven-1-million-token-trajectories",
+      "published": "2026-12-29T17:40:51+00:00",
+      "id": "r27f57409d37e1e762ad6",
+      "topic": 1,
+      "backfill": false,
+      "date": "2026.12.30",
+      "title": "raven-1 如何低成本评估百万 token 轨迹",
+      "summary": "raven-1 用 70M 参数投影模型搭配剪枝的混合专家决策模型。它可低成本评估最长 5M token 的轨迹。",
+      "mode": "AI 导读",
+      "note": "这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？",
+      "tryIt": "在独立分支复现最小案例，记录成功条件和第一个失败点。"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "Jarvis",
+      "url": "https://simonwillison.net/2026/Dec/30/jarvis/",
+      "published": "2026-12-30T01:28:11+00:00",
+      "id": "r59c1b16195d77b684e3c",
+      "topic": 1,
+      "backfill": false,
+      "date": "2026.12.30",
+      "title": "用 Skydive 语音控制 Bambu Studio 建模打印",
+      "summary": "作者用 OpenAI 的 Skydive 语音控制 Mac 上的 Bambu Studio。口述一个简单 3D 物体，它便建模并发送到打印机。",
+      "mode": "AI 导读",
+      "note": "这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？",
+      "tryIt": "在独立分支复现最小案例，记录成功条件和第一个失败点。"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "Datasette video advent calendar retrospective",
+      "url": "https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/",
+      "published": "2026-12-29T20:24:35+00:00",
+      "id": "rb52f3959d2476ee58b20",
+      "topic": 2,
+      "backfill": false,
+      "date": "2026.12.30",
+      "title": "Datasette 视频日历项目回顾",
+      "summary": "作者用每日短视频展示 Datasette 生态今年新增的功能。25 条视频中作者录了 22 条，Alex Garcia 录了 3 条。",
+      "mode": "AI 导读",
+      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
+      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+    },
+    {
+      "source": "LangChain Blog",
+      "original": "5 Questions Engineering Leaders Should Ask to Drive ROI",
+      "url": "https://www.langchain.com/blog/engineering-leaders-roi",
+      "published": "2026-12-29T20:05:45+00:00",
+      "id": "r3782e49a94a63e8e6c43",
+      "topic": 0,
+      "backfill": false,
+      "date": "2026.12.30",
+      "title": "工程负责人用五个问题衡量编码 Agent 投入回报",
+      "summary": "LangChain Blog 建议用每个已合并 PR 的成本和每个已完成任务的成本衡量编码 Agent 的投入回报。文章还列出工程负责人应就支出提出的五个问题。",
+      "mode": "AI 导读",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "V2EX",
+      "original": "[OpenAI] 平常使用 codex 时，梯子需要开 tun 模式吗？开了 tun 模式问题好多",
+      "url": "https://www.v2ex.com/t/1268683",
+      "published": "2026-12-30T02:15:38+00:00",
+      "id": "rdbb9a155a92ebdac7058",
+      "topic": 2,
+      "backfill": false,
+      "date": "2026.12.30",
+      "title": "codex 开 tun 模式仍频繁重连",
+      "summary": "有用户担心封号而长期用 tun 模式，但网络时断、微信图片加载不出。改用系统代理后一切正常，且 tun 下 codex 仍常重连。",
+      "mode": "社区自述",
+      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
+      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+    },
+    {
+      "source": "Hacker News",
+      "original": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
+      "url": "https://github.com/colombo-77/trapman",
+      "published": "2026-12-29T11:30:35+00:00",
+      "id": "red9098a7bc84453f3ed5",
+      "topic": 0,
+      "backfill": false,
+      "date": "2026.12.29",
+      "title": "Show HN: Trapman – Endless honeypot maze for AI attack agents like ARTEX",
+      "summary": "",
+      "mode": "仅标题",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    }
+  ],
+  "push_ids": [
+    "r27f57409d37e1e762ad6",
+    "r59c1b16195d77b684e3c"
+  ]
+}
