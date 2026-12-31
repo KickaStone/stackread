@@ -15,9 +15,7 @@
       "date": "2026.12.29",
       "title": "LangChain 推出 Eval Engineering Skill",
       "summary": "LangChain 的 Eval Engineering Skill 会检查 agent 的仓库与轨迹，并通过用户访谈提出评估。",
-      "mode": "AI 导读",
-      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
-      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+      "mode": "AI 导读"
     },
     {
       "source": "LangChain Blog",
@@ -30,9 +28,7 @@
       "date": "2026.12.29",
       "title": "Customer Experience (CX) Agents in Production: Lessons from Lyft, Vodafone, and LATAM Airlines",
       "summary": "",
-      "mode": "仅标题",
-      "note": "这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？",
-      "tryIt": "在独立分支复现最小案例，记录成功条件和第一个失败点。"
+      "mode": "仅标题"
     },
     {
       "source": "V2EX",
@@ -45,9 +41,7 @@
       "date": "2026.12.29",
       "title": "Codex CLI 搭配 Ego Browser 做前端开发",
       "summary": "作者用 Codex CLI 加 Ego Browser 搭建前端开发工作流，覆盖编码、浏览器操作和自动化测试。体验尚可，但需频繁确认才能继续。",
-      "mode": "社区自述",
-      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
-      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+      "mode": "社区自述"
     }
   ],
   "push_ids": [
