@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-31",
+  "created": "2026-12-31T02:16:04.748787+00:00",
+  "active": 28,
+  "total": 29,
+  "articles": [
+    {
+      "source": "Latent Space",
+      "original": "How AI Agents are Transforming Healthcare | Dhruv Parthasarathy, Commure",
+      "url": "https://latent.space/p/how-ai-agents-are-transforming-healthcare-dhruv-parthasarathy-commure/",
+      "published": "2026-12-30T22:45:31+00:00",
+      "id": "r64911b6546c7f29744d9",
+      "topic": 0,
+      "backfill": false,
+      "date": "2026.12.31",
+      "title": "AI Agent 接管医疗账单，保险公司以 Agent 反击",
+      "summary": "AI agents 正在接管医疗账单处理，保险公司也以自家 agents 反击。",
+      "mode": "AI 导读",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "Quoting Helen Toner",
+      "url": "https://simonwillison.net/2026/Dec/30/helen-toner/",
+      "published": "2026-12-30T12:44:22+00:00",
+      "id": "r739fd312b28ed016a7ea",
+      "topic": 0,
+      "backfill": false,
+      "date": "2026.12.30",
+      "title": "Helen Toner 质疑 Google 模型权重是否被盗",
+      "summary": "Helen Toner 认为 Google 的公告措辞含糊，听起来像权重可能已被取走。她指出若并未被盗，Google 应立即澄清。",
+      "mode": "AI 导读",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    },
+    {
+      "source": "V2EX",
+      "original": "[macOS] Mac 语音备忘录把「严世蕃」听成「使劲儿宝贝」，于是我 Vibe Coding 了个开源 AI 纪要工具",
+      "url": "https://www.v2ex.com/t/1268933",
+      "published": "2026-12-31T01:12:45+00:00",
+      "id": "r018eb873a0863029c221",
+      "topic": 0,
+      "backfill": false,
+      "date": "2026.12.31",
+      "title": "Mac 语音备忘录听错人名，作者开源 Clerk 补上纪要",
+      "summary": "作者用 8 分 56 秒《大明王朝 1566》录音测试，原生听写把严世蕃听成「使劲儿宝贝」。Clerk 在 Mac 本地跑语音识别与说话人分离，把角色、专有名词和金额归位。",
+      "mode": "社区自述",
+      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
+      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+    }
+  ],
+  "push_ids": [
+    "r64911b6546c7f29744d9",
+    "r739fd312b28ed016a7ea"
+  ]
+}
