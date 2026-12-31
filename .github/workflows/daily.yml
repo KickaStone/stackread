@@ -4,14 +4,12 @@ on:
     branches: [main]
     # Production inputs only. Archive and delivery commits must not republish.
     paths:
-      - daily.html
-      - feed.css
-      - daily-ui.js
-      - feed-ui.js
-      - app.js
+      - web/**
       - sources.js
       - stackread.opml
       - scripts/site.py
+      - scripts/notify.py
+      - scripts/rankings.py
       - .github/workflows/daily.yml
   schedule:
     # 07:00 Tokyo, with recovery checks at 08:17, 09:17 and 11:17.
@@ -79,6 +77,12 @@ jobs:
           if [ "${{ inputs.dry_run }}" = true ] || [ ! -f "issues/$(TZ=Asia/Tokyo date +%F).json" ]; then
             python scripts/collect.py
           fi
+      # Never blocks an edition: a board that fails keeps its last copy.
+      - name: Refresh model rankings
+        if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python scripts/rankings.py
       - name: Generate summaries from cached public feeds
         if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
         env:
@@ -92,6 +96,22 @@ jobs:
           else
             python scripts/daily.py --cached
           fi
+      - if: inputs.dry_run
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the preview pages
+        if: inputs.dry_run
+        working-directory: web
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          SITE_URL: http://localhost:8080/
+          STACKREAD_PREVIEW: ${{ github.workspace }}/.cache/preview
+        run: |
+          npm ci
+          npm run build
       - if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -99,53 +119,95 @@ jobs:
           path: ${{ inputs.dry_run && '.cache/preview/' || 'issues/*.json' }}
           if-no-files-found: error
           retention-days: 2
+      - if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rankings
+          path: rankings.json
+          if-no-files-found: error
+          retention-days: 2
 
   build:
     if: github.ref == 'refs/heads/main' && needs.generate.outputs.done != 'true' && inputs.dry_run != true
     needs: generate
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 8
     outputs:
       index_sha256: ${{ steps.render.outputs.index_sha256 }}
+    # npm packages run here, so this job gets no write access to the repository.
     permissions:
-      contents: write
+      contents: read
       pages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          persist-credentials: ${{ github.event_name != 'push' }}
+          persist-credentials: false
       - if: github.event_name != 'push'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: editions
           path: issues
+      - if: github.event_name != 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rankings
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         id: pages
       - name: Render site
         id: render
         env:
+          ASTRO_TELEMETRY_DISABLED: '1'
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           test -n "$SITE_URL"
           python3 scripts/site.py "$SITE_URL"
+          npm --prefix web ci
+          npm --prefix web run build
           echo "index_sha256=$(sha256sum dist/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  archive:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # The job itself always runs, because skipping it would also skip deploy.
+      - if: github.event_name != 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - if: github.event_name != 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: editions
+          path: issues
+      - if: github.event_name != 'push'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rankings
       - name: Archive edition
         if: github.event_name != 'push'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- issues/*.json
+          git add -- issues/*.json rankings.json
           if ! git diff --cached --quiet; then
             git commit -m "Archive StackRead edition $(TZ=Asia/Tokyo date +%F)"
             git push origin HEAD:main
           fi
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: dist
 
   deploy:
-    needs: build
+    needs: [build, archive]
     runs-on: ubuntu-24.04
     permissions:
       pages: write

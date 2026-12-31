@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import Edition from '../../components/Edition.astro';
+import {getIssues, longDate} from '../../lib/site';
+export async function getStaticPaths() {
+  const issues = await getIssues();
+  return issues.map(issue => ({params: {date: issue.date}, props: {issue, issues}}));
+}
+const {issue, issues} = Astro.props;
+const titles = issue.articles.slice(0, 3).map(a => a.title).join('；');
+---
+<Base title={`${longDate(issue.date).day}简报`} description={titles || undefined} section="brief">
+  <Edition issue={issue} issues={issues} />
+</Base>

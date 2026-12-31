@@ -1,0 +1,6 @@
+node_modules/
+.astro/
+# Written by scripts/site.py before each build.
+public/feed.xml
+public/latest.json
+public/stackread.opml

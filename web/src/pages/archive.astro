@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import {getIssues, issueLink, link, longDate, topics} from '../lib/site';
+const issues = await getIssues();
+const months = [...Map.groupBy(issues, i => i.date.slice(0, 7))];
+const count = (topic: number) => issues.reduce((n, i) => n + i.articles.filter(a => a.topic === topic).length, 0);
+---
+<Base title="往期" section="archive">
+  <div class="lead"><h1>往期</h1><p>共 {issues.length} 期。按主题看，或挑一天。</p></div>
+  <nav class="topics" aria-label="主题">
+    {topics.map((t, i) => <a class={`t${i}`} href={link(`topics/${t.slug}/`)}><span>{t.name}</span><b>{count(i)}</b></a>)}
+  </nav>
+  {months.map(([month, list]) => (
+    <section class="month">
+      <h2>{Number(month.slice(0, 4))} 年 {Number(month.slice(5))} 月</h2>
+      <ol>
+        {list.map(issue => (
+          <li><a href={issueLink(issue.date)}>
+            <span class="when">{longDate(issue.date).day}<small>{longDate(issue.date).weekday}</small></span>
+            <span class="titles">{issue.articles.length ? issue.articles.slice(0, 2).map(a => <span>{a.title}</span>) : <span>没有符合条件的新文章</span>}</span>
+            <span class="row" role="img" aria-label={`${issue.articles.length} 篇`}>{issue.articles.map(a => <i class={`t${a.topic}`}></i>)}</span>
+          </a></li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</Base>

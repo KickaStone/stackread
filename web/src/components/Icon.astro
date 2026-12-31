@@ -1,0 +1,4 @@
+---
+interface Props {name: 'search' | 'theme' | 'mark' | 'out' | 'rss' | 'copy'}
+---
+<svg class="icon" aria-hidden="true"><use href={`#i-${Astro.props.name}`}></use></svg>

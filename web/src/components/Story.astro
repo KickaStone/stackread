@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import Save from './Save.astro';
+import {issueLink, link, topics, type Article} from '../lib/site';
+interface Props {article: Article; issue?: string}
+const {article: a, issue} = Astro.props;
+const lang = /[\u4e00-\u9fff]/.test(a.original) ? undefined : 'en';
+// Some records only repeat the original title in the note.
+const note = a.note.startsWith('原文标题') ? '' : a.note;
+const topic = topics[a.topic];
+---
+<article class={`story t${a.topic}`} id={a.id}>
+  <div class="facts">
+    <a class="topic" href={link(`topics/${topic.slug}/`)}>{topic.name}</a>
+    <span class="from">{a.source}</span>
+    <span>{a.date}</span>
+    {(a.backfill || a.mode) && <span>{a.backfill ? '近期补读' : a.mode}</span>}
+  </div>
+  <div class="text">
+    <h2><a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a></h2>
+    {a.summary && <p class="summary">{a.summary}</p>}
+    {a.original !== a.title && <p class="original" lang={lang}>{a.original}</p>}
+    <div class="more">
+      <a class="read" href={a.url} target="_blank" rel="noopener noreferrer" aria-label={`阅读原文，${a.title}`}>阅读原文<Icon name="out" /></a>
+      <details>
+        <summary>阅读笔记</summary>
+        <dl>
+          {note && <Fragment><dt>带着问题读</dt><dd>{note}</dd></Fragment>}
+          <dt>在项目里试试</dt><dd>{a.tryIt}</dd>
+        </dl>
+      </details>
+      {issue && <a class="origin" href={`${issueLink(issue)}#${a.id}`}>{issue} 简报</a>}
+      <Save key_={a.id} name={a.title} />
+    </div>
+  </div>
+</article>

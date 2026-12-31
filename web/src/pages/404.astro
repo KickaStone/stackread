@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import {link} from '../lib/site';
+---
+<Base title="没有找到这一页" index={false}>
+  <div class="lead"><h1>没有找到这一页</h1><p>这一天可能没有出刊，或者链接有误。</p></div>
+  <p class="empty"><a href={link()}>看最新一期</a><a href={link('archive/')}>浏览往期</a></p>
+</Base>

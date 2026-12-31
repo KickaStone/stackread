@@ -1,4 +1,4 @@
-"""Build a self-contained site, stable dated links and an RSS 2.0 digest."""
+"""Check the archive and write the data files that the Astro site in web/ publishes."""
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -8,7 +8,7 @@ from html import escape
 
 from collect import JST, ROOT, UTC, canonical, collect, timestamp
 from daily import TOPICS, edition
-from notify import message
+from notify import issue_url, message
 
 
 def read(name):
@@ -24,27 +24,6 @@ def verify(issues):
                 raise ValueError('Invalid article')
             if canonical(a['url']) != a['url']:
                 raise ValueError('Invalid link')
-
-
-def edition_data(issues):
-    # Only the local template is trusted. Escape text for its HTML sinks, then
-    # serialize payload as a JS literal with no literal script delimiter.
-    public = []
-    for issue in issues:
-        items = [{k:escape(v,quote=True) if isinstance(v,str) else v for k,v in a.items()}
-                 for a in issue['articles']]
-        public.append(dict(date=issue['date'],articles=items))
-    data = json.dumps(public,ensure_ascii=False).replace('<',r'\u003c')
-    return 'const editions='+data+';\nconst topics='+json.dumps(TOPICS)+';'
-
-
-def render(issues):
-    # The daily layout is independent of the fixed sample built by build.mjs.
-    script = '\n'.join([read('sources.js'), edition_data(issues), read('daily-ui.js'),
-                        read('feed-ui.js'), read('app.js')])
-    return (read('daily.html')
-            .replace('/*STYLE*/', read('feed.css'))
-            .replace('/*SCRIPT*/', script))
 
 
 def rss_article(a):
@@ -71,10 +50,11 @@ def rss(issues, base):
         if not issue['articles']:
             continue
         item=ET.SubElement(channel,'item')
-        url = base+'?date='+issue['date']
+        # Keep the original guid, or readers would show every past issue as new.
+        guid = base+'?date='+issue['date']
         add(item,'title',issue['date']+' · '+issue['articles'][0]['title'])
-        add(item,'link',url)
-        add(item,'guid',url)
+        add(item,'link',issue_url(base,issue['date']))
+        add(item,'guid',guid)
         add(item,'pubDate',format_datetime(timestamp(issue['created']),usegmt=True))
         body = ''.join(rss_article(a) for a in issue['articles'])
         add(item,'description',body)
@@ -82,21 +62,20 @@ def rss(issues, base):
     return ET.tostring(root,encoding='utf-8',xml_declaration=True)
 
 
-def build(base, out=ROOT/'dist', *, issues_dir=ROOT/'issues'):
+def build(base, out=ROOT/'web/public', *, issues_dir=ROOT/'issues'):
     issues = [json.loads(f.read_text()) for f in sorted(issues_dir.glob('????-??-??.json'),reverse=True)]
-    render_files(issues, base, out)
+    write_files(issues, base, out)
 
 
-def render_files(issues, base, out):
+def write_files(issues, base, out):
     if not issues:
         raise RuntimeError('No editions')
     verify(issues)
     out.mkdir(exist_ok=True, parents=True)
-    (out/'index.html').write_text(render(issues))
     (out/'feed.xml').write_bytes(rss(issues,base.rstrip('/')+'/'))
     (out/'latest.json').write_text(json.dumps(issues[0],ensure_ascii=False))
     (out/'stackread.opml').write_text(read('stackread.opml'))
-    print('Built',issues[0]['date'],'and',len(issues)-1,'back issues')
+    print('Prepared',issues[0]['date'],'and',len(issues)-1,'back issues')
 
 
 def preview(base, day, fetch=collect, *, archive=ROOT/'issues', out=ROOT/'.cache/preview'):
@@ -119,7 +98,15 @@ def preview(base, day, fetch=collect, *, archive=ROOT/'issues', out=ROOT/'.cache
         archived = {a['id'] for a in original['articles']}
         print('Archived links still in feeds:', len(found & archived), 'of', len(archived))
     issue = edition(rows, count, history, now)
-    render_files([issue, *reversed(history)], base, out)
+    issues = [issue, *reversed(history)]
+    write_files(issues, base, out/'public')
+    # A clean copy for STACKREAD_PREVIEW, so web/ never reads the real archive.
+    copies = out/'issues'
+    copies.mkdir(exist_ok=True, parents=True)
+    for old in copies.glob('????-??-??.json'):
+        old.unlink()
+    for i in issues:
+        (copies/(i['date']+'.json')).write_text(json.dumps(i,ensure_ascii=False))
     (out/'telegram.txt').write_text((message(issue, base) or 'No eligible articles. Telegram skipped.')+'\n')
 
 

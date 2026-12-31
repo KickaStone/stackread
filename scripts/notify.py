@@ -17,6 +17,10 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def issue_url(base, day):
+    return base+'issues/'+day+'/'
+
+
 def message(issue, base):
     items=shortlist(issue)
     if not items:
@@ -26,7 +30,7 @@ def message(issue, base):
         label = '近期补读 · ' if item.get('backfill') else ''
         lines.extend(['', f"{i}. {item['title']}", item['summary'],
                       f"{label}{item['source']} · {item['date']}"])
-    lines.extend(['','完整简报  '+base+'?date='+issue['date']])
+    lines.extend(['','完整简报  '+issue_url(base,issue['date'])])
     return '\n'.join(lines)
 
 
@@ -42,7 +46,7 @@ def verify_live(issue, base):
             if day.encode() not in read('index.html'):
                 raise ValueError('Outdated site')
             feed=ET.fromstring(read('feed.xml'))
-            if issue['articles'] and feed.findtext('channel/item/link')!=base+'?date='+day:
+            if issue['articles'] and feed.findtext('channel/item/link')!=issue_url(base,day):
                 raise ValueError('Outdated feed')
             print('Verified public site, JSON and RSS for',day)
             return

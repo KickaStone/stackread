@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import {link, monthDay} from '../../lib/site';
+import {orgName, rankings, type Ranking} from '../../lib/rankings';
+export function getStaticPaths() {
+  return rankings.map(ranking => ({params: {board: ranking.path}, props: {ranking}}));
+}
+const {ranking: r} = Astro.props as {ranking: Ranking};
+const min = Math.min(...r.rows.map(x => x.low)), max = Math.max(...r.rows.map(x => x.high));
+const at = (score: number) => `${((score - min) / (max - min) * 100).toFixed(1)}%`;
+const whole = (n: number) => Math.round(n).toLocaleString('en-US');
+const cost = r.rows.some(x => x.cost !== null);
+const change = (x: Ranking['rows'][number]) =>
+  x.previous === null ? {mark: '新', say: '新进榜'} :
+  x.previous > x.rank ? {mark: `↑${x.previous - x.rank}`, say: `上升 ${x.previous - x.rank} 位`} :
+  x.previous < x.rank ? {mark: `↓${x.rank - x.previous}`, say: `下降 ${x.rank - x.previous} 位`} : {mark: '', say: '不变'};
+const out = {target: '_blank', rel: 'noopener noreferrer'};
+---
+<Base title={`模型榜：${r.name}`} section="ranking" description={`${r.name}榜前 ${r.rows.length} 名，数据来自 Arena，${r.date} 发布。`}>
+  <div class="lead"><h1>模型榜</h1><p>{r.about}</p></div>
+  <nav class="boards" aria-label="榜单">
+    {rankings.map(b => <a href={link(`ranking/${b.path ? b.path + '/' : ''}`)} aria-current={b.slug === r.slug ? 'page' : undefined}>{b.name}</a>)}
+  </nav>
+  <table class="ranking">
+    <caption>前 {r.rows.length} 名，<time datetime={r.date}>{r.date}</time> 发布{r.compared && `，升降对比 ${monthDay(r.compared)}`}</caption>
+    <thead><tr>
+      <th scope="col">名次</th><th scope="col">模型</th><th scope="col" class="plot">得分区间</th><th scope="col" class="num">得分</th>
+      {cost && <th scope="col" class="num">每任务费用</th>}
+    </tr></thead>
+    <tbody>
+      {r.rows.map(x => (
+        <tr>
+          <td class="rank"><b>{x.rank}</b>{r.compared && <span aria-label={change(x).say}>{change(x).mark}</span>}</td>
+          <th scope="row">
+            <span class="model">{x.model}{x.effort && <small>{x.effort}</small>}</span>
+            <span class="org">{orgName(x.org)}{x.open && <span>开放权重</span>}</span>
+          </th>
+          <td class="plot" title={`${whole(x.low)} 至 ${whole(x.high)}，${whole(x.sample)} 次${r.sample}`}>
+            <span class="track"><i style={`left:${at(x.low)};right:calc(100% - ${at(x.high)})`}></i><b style={`left:${at(x.score)}`}></b></span>
+          </td>
+          <td class="num"><b>{whole(x.score)}</b><small>{whole(x.low)}–{whole(x.high)}</small></td>
+          {cost && <td class="num">{x.cost === null ? '无数据' : `$${x.cost.toFixed(2)}`}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <div class="method">
+    <p>区间是 95% 置信区间。两个模型的区间重叠较多时，名次先后参考意义不大。模型名后的 High、Max 等是推理强度，同一模型会按强度分别排名。</p>
+    {cost && <p>每任务费用是 Arena 统计的中位数，单位为美元，不计入得分。</p>}
+    <p>数据来自 <a href={r.href} {...out}>Arena（原 LMArena）</a>的<a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" {...out}>公开数据集</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" {...out}>CC BY 4.0</a> 使用。本页截取前 {r.rows.length} 名，得分取整，升降由栈读计算。</p>
+  </div>
+</Base>
