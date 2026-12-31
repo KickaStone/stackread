@@ -2,7 +2,7 @@
 
 [每日简报](https://kickastone.github.io/stackread/) · [订阅 RSS](https://kickastone.github.io/stackread/feed.xml) · [运行记录](https://github.com/KickaStone/stackread/actions/workflows/daily.yml) · [离线样刊](DEMO.md)
 
-每天日本时间 07:00（北京时间 06:00）首次触发，08:17、09:17、11:17（日本时间）补查。当天已归档且推送状态为 `sent` 或 `skipped` 时，定时补查会直接退出。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送最多三篇合格导读与当期链接。没有新内容时更新首页，保留往期，不发空消息。
+每天以日本时间 07:00（北京时间 06:00）为首发目标。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送最多三篇合格导读与当期链接。没有新内容时更新首页，保留往期，不发空消息。
 
 首页和日期链接 `?date=YYYY-MM-DD` 共用 Codex Feed 版式。每篇先显示标题和摘要，来源、日期、笔记、原文和收藏排在下方。用日期菜单回看往期，按 `/` 搜索本期和信息源。收藏可以跨期查看。
 
@@ -20,11 +20,21 @@
 
 ## 部署与恢复
 
+[GitHub 的定时事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)可能延迟或丢失。Daily 在日本时间 07:00 首次触发，每小时的第 17 分钟检查一次，并在日本时间 07:37、07:57、08:37、08:57 加查。即使早前的事件延迟了几小时，也可以在到达后补上当天日报。一天共 29 个计划检查点，实际启动时间由 GitHub 决定。
+
+- 定时任务按启动时的东京日期判断。07:00 前退出，23:40 起留出生成任务所需的 20 分钟，避免跨日。07:17 至 09:17 每 20 分钟有一次机会。
+- 当天已归档且状态是 `sent` 或 `skipped` 时直接退出。若为 `pending`，会提示人工核对。以上情况均不采集、不调用模型、不部署、不推送。
+- 若所有定时事件都没有到达，可从 Actions → Daily 手动勾选 `only_if_due`，或运行下方命令。它与定时任务共用时间和投递检查，默认会发送尚未投递的合格简报。普通手动重跑保持原行为，`dry_run` 预览忽略此开关。
+
+```sh
+gh workflow run daily.yml --repo KickaStone/stackread --ref main -f only_if_due=true
+```
+
 正式站点的样式、模板、脚本或订阅清单合入 `main` 后，[Daily 工作流](.github/workflows/daily.yml) 会用已有归档重新发布 Pages，随后比对线上首页与构建产物的 SHA-256。即使当天已推送，也会更新页面。这个流程跳过采集、模型、归档写入和 Telegram 通知。仅修改样刊、文档、日报归档或投递记录不会触发发布。新增网页构建输入时，请同步更新工作流的 `push.paths`。
 
 仓库 Pages 的 Build and deployment 选择 GitHub Actions。默认分支为 main。工作流需允许写入简报归档和推送状态。公开仓库里的 issues/ 和 delivery/ 仅放公开内容和状态，切勿放入收件人或密钥。网页只发布 dist/ 中的静态文件。
 
-在 Settings → Secrets and variables → Actions 添加 TELEGRAM_BOT_TOKEN 与 TELEGRAM_CHAT_ID。先在目标对话启动机器人，或为机器人配置目标频道的发消息权限。缺少任一项时仍发布网页和 RSS。配置后从 Actions → Daily → Run workflow 运行一次即可补发当期。取消勾选 notify 可只发布。手动重跑复用当期数据。
+在 Settings → Secrets and variables → Actions 添加 TELEGRAM_BOT_TOKEN 与 TELEGRAM_CHAT_ID。先在目标对话启动机器人，或为机器人配置目标频道的发消息权限。缺少任一项时仍发布网页和 RSS。配置后从 Actions → Daily → Run workflow 运行一次即可补发当期。取消勾选 notify 可只发布，本次操作不会阻止后续定时任务补发。手动重跑复用当期数据。
 
 新归档的 `push_ids` 记录本期推送名单，空数组表示无合格条目。旧归档沿用原格式，通知时仍检查来源、推广标记和导读。投递状态在核对已部署网页后单独写入 `delivery/YYYY-MM-DD.txt`。
 
@@ -61,5 +71,7 @@ python3 scripts/site.py --cached --preview 2026-12-26
 ```
 
 [12 月 26 日前后对照](docs/quality-2026-12-26.md)保留了两版消息。滚动订阅源可能已移除部分历史条目，重跑时可核对日志中的原链接命中数和模型输入的 SHA-256 前 16 位。`Quality` 汇总候选、拒绝原因、重写次数、有效导读、补读和推送篇数。投递日志单独记录确认、跳过和防重结果。
+
+修改定时配置后，可用 `uv run tests/schedule_replay.py` 读取工作流中的实际排期，重放 12 月 27 日的两个缺失时段，并检查所有任务一起延迟时的覆盖情况。回放使用隔离的测试依赖，不访问订阅源或发送消息。
 
 本地另有浏览器回归检查。安装 Playwright 和 Chromium 后，运行 `node tests/browser.mjs` 检查构建目录，或追加线上站点 URL 检查已部署的版本。测试在独立的临时浏览器中进行，不读取实际收藏或发送通知。
