@@ -19,17 +19,18 @@ from summarize import editor
 
 WEB_LIMIT = 8
 TOPICS = ['工程方法', '项目实战', 'Skills 与工具', '研究观察']
+# (?a) lets \b separate English words from Chinese text without spaces, as in 用Codex写.
 KEYWORDS = [
-    r'\b(agent(?:s|ic)?|harness|workflow|prompt|context|evals?|testing|coding|traces?|debugging)\b|智能体|编程|评测',
-    r'\b(building|built|production|case study|lessons|experience|rust|golang|sandbox(?:es)?|how we|shipped)\b|实战|复盘',
-    r'\b(skills?|mcp|cli|codex|claude code|sdk|copilot|tools?)\b|开源|插件',
-    r'\b(llms?|openai|artificial intelligence|ai|transformers?|inference|gpt|qwen|claude|gemini|deepseek|benchmarks?|machine learning|neural networks?|deep learning)\b|大模型|人工智能',
+    r'(?a)\b(agent(?:s|ic)?|harness|workflow|prompt|context|evals?|testing|coding|traces?|debugging)\b|智能体|编程|评测',
+    r'(?a)\b(building|built|production|case study|lessons|experience|rust|golang|sandbox(?:es)?|how we|shipped)\b|实战|复盘',
+    r'(?a)\b(skills?|mcp|cli|codex|claude code|sdk|copilot|tools?)\b|开源|插件',
+    r'(?a)\b(llms?|openai|artificial intelligence|ai|transformers?|inference|gpt|qwen|claude|gemini|deepseek|benchmarks?|machine learning|neural networks?|deep learning)\b|大模型|人工智能',
 ]
 
-RESEARCH = re.compile(r'\b(?:benchmarks?|stud(?:y|ies)|evaluat\w*|experiments?|measure\w*|'
+RESEARCH = re.compile(r'(?a)\b(?:benchmarks?|stud(?:y|ies)|evaluat\w*|experiments?|measure\w*|'
                       r'assess\w*|datasets?|training|fine-tuning|latency|throughput)\b|'
                       r'评测|实验|基准|实测|训练|推理性能', re.IGNORECASE)
-EXCLUDE = re.compile(r'\b(?:alpha|beta|rc|nightly|funding|webinar|hiring)\b|融资|招聘|抽奖', re.IGNORECASE)
+EXCLUDE = re.compile(r'(?a)\b(?:alpha|beta|rc|nightly|funding|webinar|hiring)\b|融资|招聘|抽奖', re.IGNORECASE)
 
 
 def rank(a, now):
@@ -42,7 +43,7 @@ def rank(a, now):
         return None
     text = title + ' ' + a['excerpt'][:380]
     if source in COMMUNITY and not re.search(
-            r'\b(ai|agent(?:s|ic)?|claude|llms?|codex|openai|mcp|gpt|gemini|deepseek|qwen)\b|大模型|智能体',title,re.IGNORECASE):
+            r'(?a)\b(ai|agent(?:s|ic)?|claude|llms?|codex|openai|mcp|gpt|gemini|deepseek|qwen)\b|大模型|智能体',title,re.IGNORECASE):
         return None
     hits = [len(set(re.findall(p,text.lower())))+2*bool(re.search(p,title,re.IGNORECASE)) for p in KEYWORDS]
     # Merely mentioning a model name is not a finding or an engineering practice.

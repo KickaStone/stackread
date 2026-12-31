@@ -38,7 +38,9 @@ class Text(HTMLParser):
 
 def plain(value):
     p = Text()
-    p.feed(value[:12000])
+    # The parser holds back text after a late '&' until it sees a space. close() would
+    # release it too, but would also print a tag cut off by the limit as text.
+    p.feed(value[:12000] + ' ')
     return ' '.join(' '.join(p.parts).split())
 
 
@@ -52,7 +54,8 @@ def canonical(link):
         raise ValueError('invalid host')
     q = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=True)
          if not k.lower().startswith('utm_') and k not in ('fbclid', 'gclid')]
-    return urlunsplit((u.scheme, u.netloc.lower(), u.path or '/', urlencode(q), ''))
+    # Dropping '#part' can expose a trailing space, which site.verify would then reject.
+    return urlunsplit((u.scheme, u.netloc.lower(), u.path or '/', urlencode(q), '')).strip()
 
 
 def timestamp(s):
@@ -81,10 +84,14 @@ def parse(raw, base, source):
             d = timestamp(field('published', 'pubDate', 'date', 'updated'))
             link = next((a.get('href') or a.text for a in item.findall('{*}link')
                          if a.get('rel','alternate') == 'alternate'), None)
-            if not link or not field('title'):
+            title = field('title')
+            # Atom marks titles that contain escaped HTML. Other titles are plain text.
+            if next((t.get('type') for t in item.findall('{*}title') if (t.text or '').strip()), '') == 'html':
+                title = plain(title)
+            if not link or not title:
                 continue
             url = canonical(urljoin(base, link))
-            title = ' '.join(field('title').split())[:210]
+            title = ' '.join(title.split())[:210]
             excerpt = plain(field('summary', 'description', 'content', 'encoded'))[:1600]
             out.append(dict(source=source, original=title, url=url, published=d.isoformat(),
                             excerpt=excerpt, id='r'+hashlib.sha256(url.encode()).hexdigest()[:20]))

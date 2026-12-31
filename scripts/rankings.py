@@ -8,6 +8,7 @@ import math
 import re
 import time
 from datetime import date, timedelta
+from http.client import HTTPException
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -32,7 +33,7 @@ def query(config, split, where, order, length=100):
         try:
             with urlopen(Request(url, headers={'User-Agent': 'feed-reader/1.0'}), timeout=30) as r:
                 return [x['row'] for x in json.loads(r.read(4_000_000))['rows']]
-        except (OSError, ValueError, KeyError):
+        except (OSError, HTTPException, ValueError, KeyError):
             if attempt == 2:
                 raise
             time.sleep(4 * (attempt + 1))
@@ -107,7 +108,7 @@ def refresh(path=ROOT/'rankings.json', fetch=query):
                 raise ValueError('Older than the published copy')
             boards.append(new)
             print('Ranking', slug, new['date'], 'compared with', new['compared'])
-        except (OSError, ValueError, KeyError, TypeError) as e:
+        except (OSError, HTTPException, ValueError, KeyError, TypeError) as e:
             print(f'::warning::Ranking {slug} not refreshed ({type(e).__name__}: {e}). Keeping the last copy.')
             if slug in old:
                 boards.append(old[slug])

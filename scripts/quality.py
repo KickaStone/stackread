@@ -33,7 +33,8 @@ def clean_excerpt(item):
     text = ' '.join(item['excerpt'].split())
     text = re.sub(r'^[A-Za-z]{3,9} \d{1,2}, \d{4}\s+[—–-]\s+', '', text)
     title = item['original']
-    if text.lower().startswith(title.lower()):
+    # Whole words only: the title 'Agent' must not cut 'Agents are' down to 's are'.
+    if text.lower().startswith(title.lower()) and not re.match(r'(?a)\w\w', text[max(0, len(title)-1):]):
         text = text[len(title):].lstrip(' -—:：')
     text = re.split(r'\s+Tags:\s+', text, maxsplit=1, flags=re.IGNORECASE)[0]
     # Some research feeds start with a long PDF download / access preamble.

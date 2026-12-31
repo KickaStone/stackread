@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
@@ -50,7 +51,7 @@ def verify_live(issue, base):
                 raise ValueError('Outdated feed')
             print('Verified public site, JSON and RSS for',day)
             return
-        except (OSError,ValueError,ET.ParseError):
+        except (OSError,HTTPException,ValueError,ET.ParseError):
             if attempt<19:
                 time.sleep(6)
     raise RuntimeError('Pages has not served the expected edition. Telegram skipped.')
