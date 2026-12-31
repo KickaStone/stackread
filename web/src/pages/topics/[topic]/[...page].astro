@@ -1,0 +1,22 @@
+---
+import type {GetStaticPaths} from 'astro';
+import Base from '../../../layouts/Base.astro';
+import Story from '../../../components/Story.astro';
+import {getIssues, link, topics} from '../../../lib/site';
+export const getStaticPaths = (async ({paginate}) => {
+  const issues = await getIssues();
+  return topics.flatMap((topic, i) => {
+    const rows = issues.flatMap(issue => issue.articles.filter(a => a.topic === i).map(article => ({article, issue: issue.date})));
+    return paginate(rows, {params: {topic: topic.slug}, props: {topic}, pageSize: 30});
+  });
+}) satisfies GetStaticPaths;
+const {page, topic} = Astro.props;
+---
+<Base title={topic.name} section="archive">
+  <div class="lead"><h1>{topic.name}</h1><p>共 {page.total} 篇。<a href={link('archive/')}>看其他主题</a></p></div>
+  <div class="stories">{page.data.map(({article, issue}) => <Story article={article} issue={issue} />)}</div>
+  <nav class="turn" aria-label="翻页">
+    {page.url.next && <a rel="next" href={page.url.next}><small>第 {page.currentPage + 1} 页</small>更早的文章</a>}
+    {page.url.prev && <a rel="prev" href={page.url.prev}><small>第 {page.currentPage - 1} 页</small>更新的文章</a>}
+  </nav>
+</Base>

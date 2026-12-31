@@ -1,0 +1,29 @@
+---
+import Skyline from './Skyline.astro';
+import Story from './Story.astro';
+import {issueLink, longDate, minutes, type Issue} from '../lib/site';
+interface Props {issue: Issue; issues: Issue[]}
+const {issue, issues} = Astro.props;
+const {day, weekday} = longDate(issue.date);
+const at = issues.findIndex(i => i.date === issue.date);
+const newer = issues[at - 1], older = issues[at + 1];
+---
+<section class="masthead">
+  <div class="date">
+    <h1><time datetime={issue.date}>{day}</time></h1>
+    <p>
+      <span>{weekday}</span>
+      <span>{issue.articles.length} 篇选读</span>
+      {issue.articles.length > 0 && <span>约 {minutes(issue)} 分钟</span>}
+      <span>检查了 {issue.active} 个订阅源</span>
+    </p>
+  </div>
+  <Skyline issues={issues} current={issue.date} />
+</section>
+{issue.articles.length
+  ? <div class="stories">{issue.articles.map(a => <Story article={a} />)}</div>
+  : <p class="empty">这一天没有符合条件的新文章。点上方的日期，看看其他几期。</p>}
+<nav class="turn" aria-label="前后两期">
+  {older && <a rel="prev" href={issueLink(older.date)}><small>前一期</small>{longDate(older.date).day}</a>}
+  {newer && <a rel="next" href={issueLink(newer.date)}><small>后一期</small>{longDate(newer.date).day}</a>}
+</nav>

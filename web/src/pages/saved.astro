@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import {link} from '../lib/site';
+---
+<Base title="收藏" section="saved" index={false}>
+  <div class="lead"><h1>收藏</h1><p id="saved-note">收藏只保存在当前浏览器，换设备或清除数据后不会保留。</p></div>
+  <noscript><p class="empty">查看收藏需要启用 JavaScript。</p></noscript>
+  <div id="saved" class="needs-js" aria-live="polite"><p class="empty">正在读取收藏…</p></div>
+  <template id="nothing"><p class="empty">还没有收藏。点文章或信息源旁边的书签，它就会出现在这里。<a href={link()}>去看最新一期</a></p></template>
+</Base>

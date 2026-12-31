@@ -1,0 +1,23 @@
+---
+// One pile per edition, one block per article. The site's date navigation.
+import {issueLink, monthDay, type Issue} from '../lib/site';
+interface Props {issues: Issue[]; current: string}
+const {issues, current} = Astro.props;
+// Keep an older edition in view with its neighbours.
+const at = Math.max(0, issues.findIndex(i => i.date === current));
+const start = Math.max(0, Math.min(at - 7, issues.length - 14));
+const days = issues.slice(start, start + 14).reverse();
+---
+<nav class="skyline" aria-label="按日期浏览">
+  <ol>
+    {days.map(issue => (
+      <li>
+        <a href={issueLink(issue.date)} aria-current={issue.date === current ? 'page' : undefined}
+           aria-label={`${issue.date}，${issue.articles.length} 篇`}>
+          <span class="pile">{issue.articles.map(a => <i class={`t${a.topic}`}></i>)}</span>
+          <span class="day">{monthDay(issue.date)}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>

@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Save from '../components/Save.astro';
+import {link} from '../lib/site';
+import {directory, groups, routes} from '../lib/sources';
+const feeds = directory.filter(d => d.feed).length;
+const out = {target: '_blank', rel: 'noopener noreferrer'};
+---
+<Base title="信息源" section="sources" description={`${directory.length} 个 AI 工程信息源，其中 ${feeds} 个可用 RSS 订阅。`}>
+  <div class="lead">
+    <h1>信息源</h1>
+    <p>收录 {directory.length} 个来源，其中 {feeds} 个可以订阅。<a href={link('stackread.opml')} download>下载订阅文件（OPML）</a></p>
+  </div>
+  <section class="routes" aria-labelledby="routes">
+    <h2 id="routes">从这里开始</h2>
+    <div class="columns">
+      {routes.map(r => (
+        <div>
+          <h3>{r.name}</h3>
+          <ul>{r.sources.map(s => <li><a href={s.url} {...out}>{s.name}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  {groups.map(group => (
+    <section class="group">
+      <h2>{group}</h2>
+      <ul>
+        {directory.filter(d => d.group === group).map(d => (
+          <li class="source">
+            <div><h3><a href={d.url} {...out}>{d.name}</a></h3><p>{d.about}</p></div>
+            {d.feed && <a class="feed" href={d.feed} aria-label={`${d.name} 的 RSS`} title="RSS" {...out}><Icon name="rss" /></a>}
+            <Save key_={d.url} name={d.name} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

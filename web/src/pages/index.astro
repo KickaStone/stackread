@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Edition from '../components/Edition.astro';
+import Icon from '../components/Icon.astro';
+import {getIssues, link} from '../lib/site';
+import {prompts} from '../lib/prompts';
+const issues = await getIssues();
+---
+<Base section="brief">
+  <script slot="head" is:inline define:vars={{root: link()}}>
+    // Links from the previous site and from Telegram messages already sent.
+    const day = new URLSearchParams(location.search).get('date');
+    if (/^\d{4}-\d\d-\d\d$/.test(day)) location.replace(root + 'issues/' + day + '/');
+    else if (['#sources', '#saved'].includes(location.hash)) location.replace(root + location.hash.slice(1) + '/');
+  </script>
+  <Edition issue={issues[0]} issues={issues} />
+  <section class="prompts" aria-labelledby="prompts">
+    <h2 id="prompts">动手试试</h2>
+    <p>三条提示词，可以直接交给编程助手。</p>
+    <div class="columns">
+      {prompts.map(([name, text]) => (
+        <div>
+          <h3>{name}</h3>
+          <p>{text}</p>
+          <button type="button" class="copy needs-js" data-copy={text}><Icon name="copy" />复制提示词</button>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,6 @@
+---
+import Icon from './Icon.astro';
+interface Props {key_: string; name: string}
+const {key_, name} = Astro.props;
+---
+<button class="save needs-js" type="button" data-save={key_} aria-pressed="false" aria-label={`收藏 ${name}`}><Icon name="mark" /></button>

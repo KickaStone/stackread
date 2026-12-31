@@ -52,8 +52,10 @@ class Tests(unittest.TestCase):
         empty=daily.edition([],20,[yesterday,today],NOW+timedelta(days=2))
         xml=ET.fromstring(site.rss([empty,today,yesterday],'https://example.org/'))
         self.assertEqual([i.text for i in xml.findall('channel/item/link')],
+                         ['https://example.org/issues/2026-12-25/','https://example.org/issues/2026-12-24/'])
+        # Published guids must not change, or feed readers repeat every issue.
+        self.assertEqual([i.text for i in xml.findall('channel/item/guid')],
                          ['https://example.org/?date=2026-12-25','https://example.org/?date=2026-12-24'])
-        self.assertIn('Improving MCP tools',site.render([empty,today,yesterday]))
         with tempfile.TemporaryDirectory() as folder:
             notify.deliver(empty,'https://example.org/',Path(folder),persist=lambda _:None,
                            post=lambda *_:self.fail('empty edition'))
@@ -72,17 +74,10 @@ class Tests(unittest.TestCase):
             for issue in (first,latest):
                 (root/'issues'/(issue['date']+'.json')).write_text(json.dumps(issue))
             site.build(base,out,issues_dir=root/'issues')
-            self.assertEqual({f.name for f in out.iterdir()},{'index.html','latest.json','feed.xml','stackread.opml'})
+            self.assertEqual({f.name for f in out.iterdir()},{'latest.json','feed.xml','stackread.opml'})
             self.assertEqual(json.loads((out/'latest.json').read_text()),latest)
             self.assertEqual((out/'feed.xml').read_bytes(),site.rss([latest,first],base))
             self.assertEqual((out/'stackread.opml').read_bytes(),(collect.ROOT/'stackread.opml').read_bytes())
-            page=(out/'index.html').read_text()
-            self.assertIn(site.edition_data([latest,first]),page)
-            self.assertIn('<select id="edition"',page)
-            self.assertIn('href="feed.xml"',page)
-            self.assertIn('class="story-foot"',page)
-            self.assertNotIn('class="cover"',page)
-            self.assertNotIn('stackread:compare:',page)
 
     def test_parse(self):
         self.assertEqual(sample()['url'],'https://example.org/p?x=1')
@@ -107,9 +102,8 @@ class Tests(unittest.TestCase):
             daily.publish(dest,NOW,lambda:([dict(sample(),original='AI Agent </script><script>bad()')],20))
             daily.publish(dest,NOW,lambda:self.fail('should not fetch twice'))
             e=json.loads((dest/'2026-12-24.json').read_text())
-            self.assertNotIn('</script><script>bad()',site.render([e]))
             doc=ET.fromstring(site.rss([e],'https://example.org/'))
-            self.assertEqual(doc.findtext('channel/item/link'),'https://example.org/?date=2026-12-24')
+            self.assertEqual(doc.findtext('channel/item/link'),'https://example.org/issues/2026-12-24/')
             self.assertIn('&lt;/script&gt;',doc.findtext('channel/item/description'))
             site.verify([e])
             e['articles'][0]['url']='data:text/html,bad'
@@ -153,11 +147,12 @@ class Tests(unittest.TestCase):
             before={p:p.read_bytes() for p in archive.iterdir()}
             site.preview('https://example.org/','2026-12-24',lambda:([old,fresh,future],20),archive=archive,out=out)
             self.assertEqual(before,{p:p.read_bytes() for p in archive.iterdir()})
-            issue=json.loads((out/'latest.json').read_text())
+            issue=json.loads((out/'public/latest.json').read_text())
             self.assertEqual(issue['created'],NOW.isoformat())
             self.assertEqual([a['id'] for a in issue['articles']],[fresh['id']])
-            self.assertNotIn(future['id'],(out/'index.html').read_text())
-            self.assertNotIn('2026-12-25',(out/'feed.xml').read_text())
-            self.assertIn('仅标题',(out/'feed.xml').read_text())
+            self.assertNotIn(future['id'],(out/'issues/2026-12-24.json').read_text())
+            self.assertEqual({p.name for p in (out/'issues').iterdir()},{'2026-12-23.json','2026-12-24.json'})
+            self.assertNotIn('2026-12-25',(out/'public/feed.xml').read_text())
+            self.assertIn('仅标题',(out/'public/feed.xml').read_text())
             self.assertIn('skipped',(out/'telegram.txt').read_text())
             self.assertFalse((Path(folder)/'delivery').exists())
