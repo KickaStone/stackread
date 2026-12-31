@@ -6,7 +6,9 @@ const preview = process.env.STACKREAD_PREVIEW;
 
 const article = z.object({
   id: z.string().regex(/^r[0-9a-f]{20}$/),
-  url: z.url({protocol: /^https?$/}),
+  // collect.py validates links. Only enforce the scheme here: a stricter parser
+  // would let one odd link stop the whole edition from being published.
+  url: z.string().regex(/^https?:\/\//),
   source: z.string(),
   original: z.string(),
   topic: z.number().int().min(0).max(3),

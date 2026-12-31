@@ -46,6 +46,10 @@ def canonical(link):
     u = urlsplit(link.strip())
     if u.scheme not in ('http', 'https') or not u.hostname or u.username or '\\' in link:
         raise ValueError('unsafe link')
+    # Browsers refuse these hosts. Reading port also raises ValueError when it is invalid.
+    if u.port == 0 or re.search(r'[\s\x00-\x1f\x7f%<>^|]', u.hostname) or (
+            re.fullmatch(r'[\d.]+', u.hostname) and not re.fullmatch(r'(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.|$)){4}', u.hostname)):
+        raise ValueError('invalid host')
     q = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=True)
          if not k.lower().startswith('utm_') and k not in ('fbclid', 'gclid')]
     return urlunsplit((u.scheme, u.netloc.lower(), u.path or '/', urlencode(q), ''))
