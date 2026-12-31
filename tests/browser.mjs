@@ -85,6 +85,9 @@ try{
  await page.reload();
  assert.equal(await attr('.story .save','aria-pressed'),'true');
  await page.click('.story .save');
+ await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('blocked');};});
+ await page.click('.story .save');
+ assert.match(await page.locator('#toast').textContent(),/不会保留/);
 
  // Search reaches back issues by keyboard, and treats input as text.
  await go();

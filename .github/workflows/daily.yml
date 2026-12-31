@@ -81,6 +81,7 @@ jobs:
       - name: Refresh model rankings
         if: github.event_name != 'push' && steps.guard.outputs.done != 'true'
         continue-on-error: true
+        timeout-minutes: 3
         run: python scripts/rankings.py
       - name: Generate summaries from cached public feeds
         if: github.event_name != 'push' && steps.guard.outputs.done != 'true'

@@ -14,8 +14,8 @@ function toast(text: string) {
 }
 
 function store(key: string, value: unknown) {
-  try { localStorage.setItem('stackread:' + key, JSON.stringify(value)); }
-  catch { toast('浏览器限制了存储，这次改动不会保留'); }
+  try { localStorage.setItem('stackread:' + key, JSON.stringify(value)); return true; }
+  catch { toast('浏览器限制了存储，这次改动不会保留'); return false; }
 }
 
 // All text goes through textContent, never through innerHTML.
@@ -181,9 +181,9 @@ document.addEventListener('click', async e => {
   if (key) {
     readSaved(); // Another tab may have changed it.
     if (!saved.delete(key)) saved.add(key);
-    store('saved', [...saved]);
+    const kept = store('saved', [...saved]);
     paint();
-    toast(saved.has(key) ? '已收藏' : '已取消收藏');
+    if (kept) toast(saved.has(key) ? '已收藏' : '已取消收藏');
   }
   if (text) {
     try { await navigator.clipboard.writeText(text); toast('已复制提示词'); }
