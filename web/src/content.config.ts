@@ -16,8 +16,9 @@ const article = z.object({
   title: z.string(),
   summary: z.string(),
   mode: z.string().optional(),
-  note: z.string(),
-  tryIt: z.string(),
+  // Only hand-edited articles have notes.
+  note: z.string().optional(),
+  tryIt: z.string().optional(),
   backfill: z.boolean().optional(),
 });
 

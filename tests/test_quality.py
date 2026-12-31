@@ -56,12 +56,14 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(issue['push_ids'], [rows[0]['id']])
         link = issue['articles'][1]
         self.assertEqual((link['mode'], link['title'], link['summary']), ('仅标题', link['original'], ''))
-        self.assertIn(link['note'], daily.QUESTIONS)
+        for a in issue['articles']:
+            self.assertNotIn('note', a)
+            self.assertNotIn('tryIt', a)
         text = notify.message(issue, BASE)
         self.assertIn('1 篇选读', text)
         self.assertIn('GitHub Actions', text)
         self.assertNotIn('Comments', text)
-        self.assertFalse(any(q in text for q in daily.QUESTIONS))
+        self.assertFalse(any(q in text for q in quality.QUESTIONS))
         self.assertNotIn('excerpt', issue['articles'][0])
         self.assertNotIn('依据', issue['articles'][0])
 
@@ -107,7 +109,7 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(len(issue['push_ids']), 1)
 
     def test_reject_ungrounded_or_repeated_summary(self):
-        for invalid in [answer(evidence='a fictional detail'), answer(summary=daily.QUESTIONS[2]),
+        for invalid in [answer(evidence='a fictional detail'), answer(summary=quality.QUESTIONS[2]),
                         answer(summary='团队测试了 Kubernetes 并把结果交给用户。'),
                         answer(summary='在沙盒完成检查之后，团队的效率提高了9%。'),
                         answer(title=FACT, summary=FACT), answer(summary='请查看原文并自行核实以下代码审查工作流。'),

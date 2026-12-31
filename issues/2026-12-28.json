@@ -15,9 +15,7 @@
       "date": "2026.12.27",
       "title": "Armin Ronacher 回顾 agentic engineering 现状",
       "summary": "Armin Ronacher 在年终回顾中审视 agentic engineering 的现状与下一步。他担心选择退出的人，其声音和经验恰恰最需要用来指引方向。",
-      "mode": "AI 导读",
-      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
-      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+      "mode": "AI 导读"
     },
     {
       "source": "Simon Willison",
@@ -30,9 +28,7 @@
       "date": "2026.12.27",
       "title": "Simon Willison 谈 coding agents 与技术债",
       "summary": "Simon Willison 说，重度使用 coding agents 后，他对技术债的容忍度大幅下降。",
-      "mode": "AI 导读",
-      "note": "作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。",
-      "tryIt": "挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。"
+      "mode": "AI 导读"
     },
     {
       "source": "V2EX",
@@ -45,9 +41,7 @@
       "date": "2026.12.28",
       "title": "Session Watcher 按缓存成本自动交接长会话",
       "summary": "插件按 prompt cache 成本判断切换时机，只带必要工作集到新会话。它不改写历史，靠原样日志加索引回读保留细节。",
-      "mode": "社区自述",
-      "note": "先核对支持的版本、权限和使用前提，再判断是否值得试用。",
-      "tryIt": "选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。"
+      "mode": "社区自述"
     }
   ],
   "push_ids": [

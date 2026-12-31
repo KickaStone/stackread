@@ -11,7 +11,6 @@ from quality import (
     COMMUNITY,
     MIN_EXCERPT,
     PUSH_LIMIT,
-    QUESTIONS,
     clean_excerpt,
     promoted,
     pushable,
@@ -26,13 +25,6 @@ KEYWORDS = [
     r'\b(skills?|mcp|cli|codex|claude code|sdk|copilot|tools?)\b|开源|插件',
     r'\b(llms?|openai|artificial intelligence|ai|transformers?|inference|gpt|qwen|claude|gemini|deepseek|benchmarks?|machine learning|neural networks?|deep learning)\b|大模型|人工智能',
 ]
-PRACTICE = [
-    '挑一项重复工作，记录调整前后的耗时、人工干预次数和测试结果。',
-    '在独立分支复现最小案例，记录成功条件和第一个失败点。',
-    '选一个不含敏感数据的示例项目，比较引入工具前后的操作步骤。',
-    '用一个自己熟悉的任务作对照，先定验收标准，再比较效果。'
-]
-
 
 RESEARCH = re.compile(r'\b(?:benchmarks?|stud(?:y|ies)|evaluat\w*|experiments?|measure\w*|'
                       r'assess\w*|datasets?|training|fine-tuning|latency|throughput)\b|'
@@ -137,7 +129,6 @@ def select(rows, history, now, limit=WEB_LIMIT, stats=None):
 def article(item, draft):
     a = dict(item)
     del a['excerpt'], a['candidate']
-    t = a['topic']
     a['date'] = timestamp(a['published']).astimezone(JST).strftime('%Y.%m.%d')
     a['title'] = draft.get('title', a['original'])
     if '/' in a['source'] and a['source'].split('/')[-1].lower() not in a['title'].lower():
@@ -146,8 +137,6 @@ def article(item, draft):
     a['mode'] = 'AI 导读' if a['summary'] else '仅标题'
     if a['summary'] and a['source'] in COMMUNITY:
         a['mode'] = '社区自述'
-    a['note'] = QUESTIONS[t]
-    a['tryIt'] = PRACTICE[t]
     return a
 
 

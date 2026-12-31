@@ -2,6 +2,7 @@
 import re
 from difflib import SequenceMatcher
 
+# Stock questions from early editions. Kept only to reject them as summaries.
 QUESTIONS = [
     '作者用什么证据判断工作流有改进？注意区分实际测量和经验判断。',
     '这个案例有哪些环境约束？哪些做法可以在自己的仓库里复现？',
