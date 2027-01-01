@@ -1,0 +1,51 @@
+{
+  "date": "2027-01-01",
+  "created": "2027-01-01T02:31:10.864813+00:00",
+  "active": 28,
+  "total": 29,
+  "articles": [
+    {
+      "source": "Geoffrey Huntley",
+      "original": "9,502 programming languages in one self-reproducing loop",
+      "url": "https://ghuntley.com/quine/",
+      "published": "2026-12-31T13:54:38+00:00",
+      "id": "rb6e0c183e584e818a3d2",
+      "topic": 1,
+      "backfill": false,
+      "date": "2026.12.31",
+      "title": "Geoffrey Huntley 构建 9,502 语言自复制循环",
+      "summary": "Geoffrey Huntley 在 Wasmer Wasm 沙箱中离线运行了 9,502 种语言的 quine relay。他认为这证明 LLM 能编写现存所有编程语言。",
+      "mode": "AI 导读"
+    },
+    {
+      "source": "Simon Willison",
+      "original": "Grok 5 and River-1-Base",
+      "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/",
+      "published": "2026-12-31T23:33:36+00:00",
+      "id": "rc63b89b5cd01be8943da",
+      "topic": 3,
+      "backfill": false,
+      "date": "2027.01.01",
+      "title": "SpaceXSI 发布 Grok 5 模型",
+      "summary": "Grok 5 是 1.8 万亿参数的循环 transformer，用 100 万亿 token 训练。",
+      "mode": "AI 导读"
+    },
+    {
+      "source": "V2EX",
+      "original": "[分享创造] 用 Tauri 2 + Rust 写了款本地离线 PDF 工具箱 KiwiDoc：24 项功能 + 本地 ONNX AI + 内置 MCP",
+      "url": "https://www.v2ex.com/t/1269186",
+      "published": "2026-12-31T16:26:09+00:00",
+      "id": "r65237c7ef7154bfda62d",
+      "topic": 2,
+      "backfill": false,
+      "date": "2027.01.01",
+      "title": "作者用 Tauri 2 和 Rust 打造本地离线 PDF 工具箱 KiwiDoc",
+      "summary": "作者用 Tauri 2 和 Rust 写了 100% 本地离线运行的 KiwiDoc，含 24 项功能。它还把底层能力通过本地 MCP 暴露给 AI 助手调用。",
+      "mode": "社区自述"
+    }
+  ],
+  "push_ids": [
+    "rb6e0c183e584e818a3d2",
+    "rc63b89b5cd01be8943da"
+  ]
+}
