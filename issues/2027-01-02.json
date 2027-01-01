@@ -1,0 +1,50 @@
+{
+  "date": "2027-01-02",
+  "created": "2027-01-01T23:34:40.293538+00:00",
+  "active": 29,
+  "total": 29,
+  "articles": [
+    {
+      "source": "Armin Ronacher",
+      "original": "Agents Don’t Hallucinate",
+      "url": "https://lucumr.pocoo.org/2027/1/1/agents-dont-hallucinate/",
+      "published": "2027-01-01T00:00:00+00:00",
+      "id": "r71794e08255710c65d7c",
+      "topic": 0,
+      "backfill": false,
+      "date": "2027.01.01",
+      "title": "作者称 Agent 不会幻觉，靠上下文学习适应新任务",
+      "summary": "作者认为 LLM 擅长一切适合上下文学习的任务。他举例说，只给模型一个编译器，就能让它为新语言写文档，再据此编程。",
+      "mode": "AI 导读"
+    },
+    {
+      "source": "V2EX",
+      "original": "[分享创造] 复盘 13,200 次多轮编程真实账单（35 亿+ Token）：面向国内 Windows/Mac 开发者的 DeepSeek 桌面工作台 DSH Studio",
+      "url": "https://www.v2ex.com/t/1269354",
+      "published": "2027-01-01T18:59:48+00:00",
+      "id": "rbcc1357871e4fdadd989",
+      "topic": 0,
+      "backfill": false,
+      "date": "2027.01.02",
+      "title": "DSH Studio 复盘 13,200 次多轮编程账单",
+      "summary": "作者复盘 13,200+ 次真实多轮编程调用，累计输入超 35 亿 Token。前缀缓存命中率达 98.9%，输出 Token 仅占约 0.32%。",
+      "mode": "社区自述"
+    },
+    {
+      "source": "Hacker News",
+      "original": "Ask HN: What tools are you using to avoid AI lock in?",
+      "url": "https://news.ycombinator.com/item?id=51147014",
+      "published": "2027-01-01T14:12:19+00:00",
+      "id": "r0e36a018a7a9aecaa657",
+      "topic": 2,
+      "backfill": false,
+      "date": "2027.01.01",
+      "title": "Ask HN: What tools are you using to avoid AI lock in?",
+      "summary": "",
+      "mode": "仅标题"
+    }
+  ],
+  "push_ids": [
+    "r71794e08255710c65d7c"
+  ]
+}
