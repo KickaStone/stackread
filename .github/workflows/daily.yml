@@ -12,8 +12,10 @@ on:
       - scripts/rankings.py
       - .github/workflows/daily.yml
   schedule:
-    # 07:00 Tokyo, with recovery checks at 08:17, 09:17 and 11:17.
-    - cron: '0 22 * * *'
+    # 03:17 Tokyo, because GitHub often starts scheduled runs 3-4 hours late and the
+    # edition should be out by about 07:00. Keep it after midnight Tokyo: the run time
+    # sets the edition date. Recovery checks at 08:17, 09:17 and 11:17.
+    - cron: '17 18 * * *'
     - cron: '17 0,2,23 * * *'
   workflow_dispatch:
     inputs:

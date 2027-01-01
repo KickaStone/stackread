@@ -2,7 +2,7 @@
 
 [每日简报](https://kickastone.github.io/stackread/) · [订阅 RSS](https://kickastone.github.io/stackread/feed.xml) · [运行记录](https://github.com/KickaStone/stackread/actions/workflows/daily.yml) · [离线样刊](DEMO.md)
 
-每天日本时间 07:00（北京时间 06:00）首次触发，08:17、09:17、11:17（日本时间）补查。当天已归档且推送状态为 `sent` 或 `skipped` 时，定时补查会直接退出。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送最多三篇合格导读与当期链接。没有新内容时更新首页，保留往期，不发空消息。
+每天日本时间 03:17（北京时间 02:17）首次触发，为 GitHub 常见的 3–4 小时调度延迟留出余量，目标是 07:00 左右发布；08:17、09:17、11:17（日本时间）补查。当天已归档且推送状态为 `sent` 或 `skipped` 时，定时补查会直接退出。GitHub 调度和部署可能延迟。发布后核对首页、latest.json 和 RSS，再向配置的 Telegram 会话推送最多三篇合格导读与当期链接。没有新内容时更新首页，保留往期，不发空消息。
 
 首页显示最新一期，每期另有固定页面 `issues/YYYY-MM-DD/`。日期上的色块对应当期文章，一篇一块，颜色表示主题，点击可回看。按 `/` 搜索全部往期和信息源。旧的 `?date=YYYY-MM-DD` 链接会跳转到对应页面，原有收藏和深浅主题设置继续有效。
 
